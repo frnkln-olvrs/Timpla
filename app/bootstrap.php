@@ -8,3 +8,4 @@ spl_autoload_register(function (string $class): void {
         if (is_file($file)) require $file;
     }
 });
+require ROOT . '/app/helpers.php';
