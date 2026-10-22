@@ -67,3 +67,14 @@
     </div>
     <p class="empty">No recipes published yet. Come back soon for something delicious.</p>
 </section>
+
+<section class="container about-band">
+    <div>
+        <p class="eyebrow">BEHIND THE COOKBOOK</p>
+        <h2>A seat at my table.</h2>
+    </div>
+    <div>
+        <p>Short about</p>
+        <a class="button secondary">About the Cook</a>
+    </div>
+</section>
