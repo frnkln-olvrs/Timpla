@@ -41,3 +41,17 @@
         <h3>The table is being set.</h3>
     </div>
 </section>
+
+<section class="category-band">
+    <div class="container">
+        <p class="eyebrow">FOLLOW YOUR APPETITE</p>
+        <h2>What sounds good?</h2>
+        <div class="category-grid">
+            <a class="category-card">
+                <h3>NAME</h3>
+                <span>recipes</span>
+            </a>
+        </div>
+    </div>
+</section>
+
