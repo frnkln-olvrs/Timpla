@@ -1,5 +1,6 @@
 <?php
 namespace Timpla\Services;
+use Timpla\DB;
 final class Images {
     public static function validate(string $path,int $size): array {
         if($size<1||$size>\config('upload_max_bytes'))throw new \InvalidArgumentException('The image exceeds the configured file-size limit');
