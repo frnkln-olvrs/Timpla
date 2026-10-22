@@ -14,6 +14,7 @@ if (!is_file($configPath)) {
     if (PHP_SAPI === 'cli') { fwrite(STDERR, "Copy config/config.example.php to config/config.php and configure your database\n"); exit(1); }
     http_response_code(503); exit('Timpla needs configuration. See README.md for the private command-line setup.');
 }
+$GLOBALS['config'] = require $configPath;
 ini_set('display_errors', '1');
 ini_set('error_log', ROOT . '/storage/logs/php.log');
 set_exception_handler(function (Throwable $e): void {
