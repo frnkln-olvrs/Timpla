@@ -24,3 +24,20 @@
         </div>
     </div>
 </section>
+
+<section class="container section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">START WITH SOMETHING GOOD</p>
+            <h2>Kitchen favorites</h2>
+        </div>
+        <a class="text-button">View all recipes</a>
+    </div>
+    <div class="recipe-grid">
+        <div class="card"></div>
+    </div>
+
+    <div class="empty">
+        <h3>The table is being set.</h3>
+    </div>
+</section>
