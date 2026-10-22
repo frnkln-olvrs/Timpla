@@ -55,3 +55,15 @@
     </div>
 </section>
 
+<section class="container section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">FRESH PAGES</p>
+            <h2>Recently shared</h2>
+        </div>
+    </div>
+    <div class="recipe-grid">
+        <div class="card"></div>
+    </div>
+    <p class="empty">No recipes published yet. Come back soon for something delicious.</p>
+</section>
