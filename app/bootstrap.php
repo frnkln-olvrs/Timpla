@@ -9,3 +9,8 @@ spl_autoload_register(function (string $class): void {
     }
 });
 require ROOT . '/app/helpers.php';
+$configPath = getenv('TIMPLA_CONFIG') ?: ROOT . '/config/config.php';
+if (!is_file($configPath)) {
+    if (PHP_SAPI === 'cli') { fwrite(STDERR, "Copy config/config.example.php to config/config.php and configure your database\n"); exit(1); }
+    http_response_code(503); exit('Timpla needs configuration. See README.md for the private command-line setup.');
+}
