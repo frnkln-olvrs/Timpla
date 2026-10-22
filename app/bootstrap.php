@@ -23,3 +23,11 @@ set_exception_handler(function (Throwable $e): void {
     http_response_code(500);
     echo '<!doctype html><html lang="en"><meta charset="utf-8"><title>Timpla • Something went wrong</title><h1>Something went wrong</h1><p>Please try again. The owner can check the application log.</p></html>';
 });
+if (PHP_SAPI !== 'cli') {
+    session_name(config('session_name'));
+    session_set_cookie_params(['lifetime'=>0,'path'=>base_path() ?: '/', 'secure'=>str_starts_with(config('base_url'),'https://'),'httponly'=>true,'samesite'=>'Lax']);
+    if (!session_start()) throw new RuntimeException('Session storage is unavailable. Check PHP session.save_path.');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+}
