@@ -105,3 +105,51 @@
 
     <p class="print-only">Recipe URL: recipes/recipe-slug<br>Created by Franklin Oliveros</p>
 </article>
+
+<section class="container section no-print">
+    <p class="eyebrow">keep cooking</p>
+    <h2>You might also like</h2>
+    <div class="recipe-grid">
+    </div>
+</section>
+
+<dialog id="cooking-dialog">
+    <div class="cooking-top">
+        <h2 id="cooking-title">Recipe Title</h2>
+        <button id="close-cooking" class="icon-button" aria-label="Close cooking mode">Close</button>
+    </div>
+
+    <div id="outdated-progress" class="notice hidden">
+        This recipe has changed. Start fresh to use the updated steps.
+        <button id="reset-outdated" class="button secondary">Reset outdated progress</button>
+        <button id="keep-progress" class="text-button">Keep my checklist</button>
+    </div>
+
+    <h3 id="cooking-step-title"></h3>
+    <img id="cooking-step-photo" class="step-photo hidden" alt="">
+
+    <label class="check-label">
+        <input id="step-done" type="checkbox">
+        Mark step conplete
+    </label>
+
+    <div id="timer-panel" class="timer-panel">
+        <output id="timer-display" aria-live="off">00:00</output>
+        <div class="button-row">
+            <button id="timer-start" class="button">Start timer</button>
+            <button id="timer-pause" class="button secondary">Pause</button>
+            <button id="timer-cancel" class="text-button">Cancel</button>
+        </div>
+        <p id="timer-status" role="status"></p>
+    </div>
+
+    <div class="button-row cooking-navigation">
+        <button id="previous-step" class="button secondary">Previous</button>
+        <button id="next-step" class="button">Next</button>
+    </div>
+
+    <div class="cooking-bottom">
+        <button id="reset-progress" class="text-button">Reset Progress</button>
+        <p class="small muted">Progress stays in this browser. Timer alerts may not fire while the page is closed or suspended.</p>
+    </div>
+</dialog>
