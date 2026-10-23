@@ -1,5 +1,5 @@
 <section class="container section">
-    <p class="eyebrow">THE COOKBOK</p>
+    <p class="eyebrow">THE COOKBOOK</p>
     <h1>Find your next favorite.</h1>
     <p class="muted">Everyday meals, weekend projects, and something sweet.</p>
 
@@ -42,7 +42,7 @@
 
     <div class="empty">
         <h2>No recipes found.</h2>
-        <p>Try a other ingredient</p>
+        <p>Try a different ingredient or clear your filters.</p>
         <a class="button secondary" href="">Explore all recipes</a>
     </div>
 </section>
