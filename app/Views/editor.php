@@ -2,13 +2,18 @@
 
     <div class="section-heading">
         <div>
-            <p class="eyebrow">RECIPE BUIDKER</p>
-            <h1>A fresh page</h1>
+            <p class="eyebrow">RECIPE BUILDER</p>
+            <h1>A fresh page.</h1>
         </div>
 
         <span class="pill">draft</span>
     </div>
 
+    <noscript>
+        <div class="notice error">
+            The owner recipe builder needs JavaScript for ordered ingredient and step editing.
+        </div>
+    </noscript>
 
     <form id="recipe-editor" method="post" enctype="multipart/form-data" class="stack">
 
@@ -17,7 +22,7 @@
         <input id="recipe-data-input" type="hidden" name="recipe_data" value='{"groups":[],"steps":[]}'>
 
         <section class="panel">
-            <p class="eyebrow">THE BASICS</p>
+            <p class="eyebrow">01 / THE BASICS</p>
             <h2>Give your recipe a name.</h2>
 
             <div class="form-grid">
@@ -76,17 +81,17 @@
 
             <div class="form-grid times">
                 <label class="field">
-                    <span>Prep</span>
+                    <span>Prep (minutes)</span>
                     <input type="number" name="prep_minutes" min="0" max="100000" value="0">
                 </label>
 
                 <label class="field">
-                    <span>Cook</span>
+                    <span>Cook (minutes)</span>
                     <input type="number" name="cook_minutes" min="0" max="100000" value="0">
                 </label>
 
                 <label class="field">
-                    <span>Rest / chill</span>
+                    <span>Rest / chill (minutes)</span>
                     <input type="number" name="rest_minutes" min="0" max="100000" value="0">
                 </label>
             </div>
@@ -109,7 +114,7 @@
         </section>
 
         <section class="panel">
-            <p class="eyebrow">FOOD PHOTOGRAPHY</p>
+            <p class="eyebrow">02 / FOOD PHOTOGRAPHY</p>
             <h2>The first bite is with the eyes.</h2>
 
             <label class="check-label">
@@ -121,6 +126,10 @@
                 <span>Cover photograph (JPEG, PNG, WebP)</span>
              type name= accept="image/jpeg,image/png,imag>
             </label>
+
+            <p class="small muted">
+                New photographs replace the current image when you save.
+            </p>
 
             <label class="field">
                 <span>Cover alt text</span>
@@ -141,7 +150,7 @@
         </section>
 
         <section class="panel">
-            <p class="eyebrow">INGREDIENTS</p>
+            <p class="eyebrow">03 / INGREDIENTS</p>
             <h2>Everything you need.</h2>
 
             <p class="muted small">
@@ -154,7 +163,7 @@
         </section>
 
         <section class="panel">
-            <p class="eyebrow">METHOD</p>
+            <p class="eyebrow">04 / METHOD</p>
             <h2>One step at a time.</h2>
 
             <div id="step-editor"></div>
@@ -163,8 +172,13 @@
         </section>
 
         <section class="panel">
-            <p class="eyebrow">THE LITTLE DETAILS</p>
+            <p class="eyebrow">05 / THE LITTLE DETAILS</p>
             <h2>Notes from the kitchen.</h2>
+
+            <label class="field">
+                <span>Cooking tips</span>
+                <textarea name="tips" rows="4"></textarea>
+            </label>
 
             <label class="field">
                 <span>Substitutions</span>
@@ -178,7 +192,7 @@
 
             <div class="form-grid">
                 <label class="field">
-                    <span>Source</span>
+                    <span>Source / inspiration credit</span>
                     <input type="text" name="source_name" maxlength="250">
                 </label>
 
@@ -198,5 +212,17 @@
                 Label as sample content pending owner review
             </label>
         </section>
+
+        <div class="editor-save">
+            <span class="small">
+                Drafts can be incomplete. Publishing requires the essentials.
+            </span>
+
+            <div class="button-row">
+                <button name="intent" value="draft" class="button secondary">Save Draft</button>
+                <button name="intent" value="preview" class="button secondary">Save &amp; Preview</button>
+                <button name="intent" value="publish" class="button">Publish</button>
+            </div>
+        </div>
     </form>
 </section>
