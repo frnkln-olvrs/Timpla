@@ -40,6 +40,10 @@
 
     <p class="results-count">recipes to explore</p>
 
+    <div class="recipe-grid">
+        <!-- link to recipe card -->
+    </div>
+
     <div class="empty">
         <h2>No recipes found.</h2>
         <p>Try a different ingredient or clear your filters.</p>
