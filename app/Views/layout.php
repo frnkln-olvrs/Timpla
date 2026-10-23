@@ -65,6 +65,7 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
     <main id="main">
+        <!-- Page content goes here -->
     </main>
 
     <footer class="site-footer">
@@ -82,6 +83,10 @@
             <p class="muted small">
                 Favorites and cooking progress stay in this browser and do not sync.
             </p>
+
+            <button type="button" class="text-button" id="clear-local">
+                Clear My Saved Data
+            </button>
         </div>
     </footer>
 </body>
