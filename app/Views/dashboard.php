@@ -1,7 +1,7 @@
 <section class="container section">
     <div class="section-heading">
         <div>
-            <p class="eyebrow">OWNES COOKBOOK</p>
+            <p class="eyebrow">OWNERS COOKBOOK</p>
             <h1>Your kitchen.</h1>
         </div>
         <a class="button" href="#">Create recipe</a>
@@ -34,6 +34,8 @@
                 <tr>
                     <th>Recipe</th>
                     <th>Status</th>
+                    <th>Category</th>
+                    <th>Updated</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -48,6 +50,8 @@
                     <td>
                         <span class="pill">status</span>
                     </td>
+                    <td>category</td>
+                    <td>update</td>
                     <td>
                         <div class="table-actions">
                             <a href="#">Edit</a>
