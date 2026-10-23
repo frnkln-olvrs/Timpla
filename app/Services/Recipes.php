@@ -1,0 +1,9 @@
+<?php
+namespace Timpla\Services;
+use Timpla\DB;
+final class Recipes {
+    public static function blank(): array {
+        return ['id'=>0,'title'=>'','slug'=>'','description'=>'','story'=>'','category_id'=>null,'difficulty'=>'Easy','prep_minutes'=>0,'cook_minutes'=>0,'rest_minutes'=>0,'servings'=>4,'serving_label'=>'people','cover_image_id'=>null,'cover_alt'=>'','focal_x'=>50,'focal_y'=>50,'tips'=>'','substitutions'=>'','storage_notes'=>'','source_name'=>'','source_url'=>'','status'=>'draft','featured'=>0,'is_sample'=>0,'version'=>0,'groups'=>[['name'=>'Main ingredients','items'=>[['name'=>'','quantity'=>'','unit'=>'','note'=>'','amount_text'=>'']]]],'steps'=>[['title'=>'','body'=>'','image_id'=>null,'image_alt'=>'','timer_seconds'=>0]],'tags'=>[]];
+    }
+    public function duplicate(int $id): int { $r=self::find($id,true);if(!$r)throw new \InvalidArgumentException('Recipe no longer exists.');$r['title']=mb_substr($r['title'].' (copy)',0,180);$r['slug']=substr($r['slug'],0,160).'-copy-'.bin2hex(random_bytes(4));$r['status']='draft';$r['featured']=0;return self::save($r,null,0); }
+}
