@@ -1,4 +1,3 @@
-
 <section class="container section shopping-page">
     <p class="eyebrow">READY FOR THE MARKET</p>
     <h1>Your shopping list.</h1>
@@ -10,17 +9,17 @@
     <form id="manual-item" class="panel manual-form no-print">
         <label class="field">
             <span>Item</span>
-            <input type="text" name="name" required maxlength="160">
+            <input type="text" name="name" required maxlength="160" placeholder="e.g. Fresh garlic">
         </label>
 
         <label class="field">
             <span>Quantity</span>
-            <input type="text" name="quantity">
+            <input type="text" name="quantity" placeholder="e.g. 1 1/2">
         </label>
 
         <label class="field">
             <span>Unit</span>
-            <input type="text" name="unit" maxlength="60">
+            <input type="text" name="unit" maxlength="60" placeholder="e.g. kg">
         </label>
 
         <button class="button">Add item</button>
@@ -36,6 +35,10 @@
                 Print list
             </button>
         </div>
+
+        <button id="clear-shopping" class="text-button">
+            Clear list
+        </button>
     </div>
 
     <div id="shopping-items"></div>
