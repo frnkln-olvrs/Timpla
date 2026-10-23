@@ -96,6 +96,10 @@
                 <p>Cooking tips go here.</p>
             </div>
             <div class="recipe-note">
+                <h3>Make it your own</h3>
+                <p>Substitutions go here.</p>
+            </div>
+            <div class="recipe-note">
                 <h3>Storage &amp; reheating</h3>
                 <p>Storage notes go here.</p>
             </div>
@@ -107,13 +111,14 @@
 </article>
 
 <section class="container section no-print">
-    <p class="eyebrow">keep cooking</p>
+    <p class="eyebrow">KEEP COOKING</p>
     <h2>You might also like</h2>
     <div class="recipe-grid">
+        <!-- Related recipe cards go here. -->
     </div>
 </section>
 
-<dialog id="cooking-dialog">
+<dialog id="cooking-dialog" aria-labelledby="cooking-title">
     <div class="cooking-top">
         <h2 id="cooking-title">Recipe Title</h2>
         <button id="close-cooking" class="icon-button" aria-label="Close cooking mode">Close</button>
@@ -125,12 +130,14 @@
         <button id="keep-progress" class="text-button">Keep my checklist</button>
     </div>
 
+    <p id="step-position" class="eyebrow"></p>
     <h3 id="cooking-step-title"></h3>
+    <p id="cooking-step-body" class="cooking-text"></p>
     <img id="cooking-step-photo" class="step-photo hidden" alt="">
 
     <label class="check-label">
         <input id="step-done" type="checkbox">
-        Mark step conplete
+        Mark step complete
     </label>
 
     <div id="timer-panel" class="timer-panel">
@@ -147,6 +154,11 @@
         <button id="previous-step" class="button secondary">Previous</button>
         <button id="next-step" class="button">Next</button>
     </div>
+
+    <details>
+        <summary>Ingredient checklist</summary>
+        <div id="cooking-ingredients"></div>
+    </details>
 
     <div class="cooking-bottom">
         <button id="reset-progress" class="text-button">Reset Progress</button>
