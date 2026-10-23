@@ -1,9 +1,9 @@
 
 <section class="container section">
-    <p class="eyebrow">YOUR COLLECTION</p>
+    <p class="eyebrow">YOUR LITTLE COLLECTION</p>
 
     <div class="section-heading">
-        <h1>Save for later.</h1>
+        <h1>Saved for later.</h1>
         <button id="clear-favorites" class="button secondary">Clear favorites</button>
     </div>
 

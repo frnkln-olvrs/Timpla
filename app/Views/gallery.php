@@ -49,4 +49,6 @@
         <p>Try a different ingredient or clear your filters.</p>
         <a class="button secondary" href="">Explore all recipes</a>
     </div>
+
+    <!-- add pagination -->
 </section>
