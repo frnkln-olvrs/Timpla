@@ -66,5 +66,23 @@
 
     <main id="main">
     </main>
+
+    <footer class="site-footer">
+        <div>
+            <a class="wordmark" href="index.html">
+                timpla<span class="brand-dot">.</span>
+            </a>
+
+            <p>Recipes Worth Sharing</p>
+        </div>
+
+        <div>
+            <p>Created by Franklin Oliveros</p>
+
+            <p class="muted small">
+                Favorites and cooking progress stay in this browser and do not sync.
+            </p>
+        </div>
+    </footer>
 </body>
 </html>
