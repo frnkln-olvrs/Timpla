@@ -74,4 +74,13 @@ final class Recipes
         };
         return ['items' => DB::all('SELECT r.*,c.name category' . $sql . ' ORDER BY ' . $sort . ' LIMIT 12 OFFSET ' . $offset, $args), 'count' => $count, 'pages' => $pages, 'page' => $page];
     }
+    public static function duplicate(int $id): int
+    {
+        $r = self::find($id, true);
+        if (!$r) throw new \InvalidArgumentException('No recipe.');
+        $r['title'] = mb_substr($r['title'] . ' (copy)', 0, 180);
+        $r['slug'] = substr($r['slug'], 0, 160) . '-copy-' . bin2hex(random_bytes(4));
+        $r['status'] = 'draft';
+        return self::save($r, null, 0);
+    }
 }
