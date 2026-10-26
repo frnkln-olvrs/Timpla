@@ -17,11 +17,24 @@ final class PublicController
     {
         \view('gallery', ['title' => 'Explore recipes • Timpla', 'result' => Recipes::catalog($_GET), 'categories' => DB::all('SELECT * FROM categories ORDER BY name'), 'tags' => DB::all('SELECT * FROM tags ORDER BY name')]);
     }
+    public static function detail(string $slug): void
+    {
+        $owner = Auth::owner();
+        $r = Recipes::find($slug, $owner);
+        if (!$r) \abort();
+        $private = $r['status'] !== 'published';
+        if ($private) {
+            header('Cache-Control: no-store');
+            header('X-Robots-Tag: noindex, nofollow');
+        }
+        \view('recipe', ['title' => $r['title'] . ' • Timpla', 'description' => $r['description'], 'canonical' => \url('recipes/' . $r['slug']), 'recipe' => $r, 'related' => Recipes::related($r), 'private' => $private, 'og_image' => \image_url($r['cover_image_id'] ? (int)$r['cover_image_id'] : null)]);
+    }
     public static function api(): never
     {
         $ids = explode(',', mb_substr((string)($_GET['ids'] ?? ''), 0, 2000));
         $items = Recipes::publishedIds($ids);
         $cards = array_map(fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'], 'description' => $r['description'], 'category' => $r['category'], 'url' => \url('recipes/' . $r['slug']), 'image' => \image_url($r['cover_image_id'] ? (int)$r['cover_image_id'] : null, 480), 'alt' => $r['cover_alt'], 'minutes' => \total_time($r), 'servings' => (float)$r['servings']], $items);
+        \json_response($cards);
     }
     public static function sitemap(): never
     {
