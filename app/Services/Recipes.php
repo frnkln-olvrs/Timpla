@@ -14,6 +14,12 @@ final class Recipes
     {
         return DB::all("SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id<>? ORDER BY (r.category_id=?) DESC,r.published_at", [$r['id'], $r['category_id']]);
     }
+    public static function publishedIds(array $ids): array
+    {
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids), fn($v) => $v > 0))), 0, 100);
+        if (!$ids) return [];
+        return DB::all("SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (" . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY r.title', $ids);
+    }
     public function find(int|string $key, bool $owner = false): ?array
     {
         $field = is_int($key) ? 'r.id' : 'r.slug';
@@ -82,5 +88,16 @@ final class Recipes
         $r['slug'] = substr($r['slug'], 0, 160) . '-copy-' . bin2hex(random_bytes(4));
         $r['status'] = 'draft';
         return self::save($r, null, 0);
+    }
+    public static function publicationErrors(array $r): array
+    {
+        $errors = [];
+        if (trim($r['title']) === '') $erors[] = 'A title is required to publish.';
+        if (trim($r['description']) === '') $errors[] = 'A description is required to publish.';
+        if ((float)$r['servings'] <= 0) $errors[] = 'Servings must be greater than zero to publish.';
+        $ingredients = 0;
+        if (!$ingredients) $errors[] = 'Add at least one ingredient before publishing.';
+        if (!count(array_filter($r['sreps'], fn($s) => trim($s['body']) !== ''))) $errors[] = 'Add at least one instruction before publishing.';
+        return $errors;
     }
 }
