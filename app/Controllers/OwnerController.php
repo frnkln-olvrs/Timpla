@@ -71,6 +71,30 @@ final class OwnerController
         }
         \view('editor', ['title' => ($id ? 'Edit recipe' : 'New recipe') . ' • Timpla', 'private' => true, 'recipe' => $r, 'errors' => $errors, 'categories' => DB::all('SELECT * FROM categories ORDER BY name'), 'tags' => DB::all('SELECT * FROM tags ORDER BY name')]);
     }
+    public static function action(int $id, string $action): never
+    {
+        Auth::requireOwner();
+        \require_csrf();
+        $r = Recipes::find($id, true);
+        if (!$r) \abort();
+        try {
+            if ($action === 'delete') {
+                DB::query('DELETE FROM recipes WHERE id=? AND version=?', [$id, (int)($_POST['version'] ?? 0)]);
+                \flash('Delete requested. A recipe changed in another tab is kept.');
+            } elseif ($action === 'duplicate') {
+                \redirect('owner/recipes/' . Recipes::duplicate($id) . '/edit');
+            } elseif (in_array($action, ['publish', 'unpublish'], true)) {
+                $r['status'] = $action === 'publish' ? 'published' : 'draft';
+                $errors = $r['status'] === 'published' ? Recipes::publicationErrors($r) : [];
+                if ($errors) throw new \InvalidArgumentException(implode(' ', $errors));
+                Recipes::save($r, $id, (int)($_POST['version'] ?? 0));
+                \flash('Publication status updated.');
+            } else \abort();
+        } catch (\InvalidArgumentException $e) {
+            \flash($e->getMessage());
+        }
+        \redirect('owner');
+    }
     public static function settings(): void
     {
         Auth::requireOwner();
