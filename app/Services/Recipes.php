@@ -40,7 +40,7 @@ final class Recipes
     {
         $where = [$owner ? '1=1' : "r.status='published'"];
         $args = [];
-        if (trim((string)($filters['q'])) !== '') {
+        if (trim((string)($filters['q'] ?? '')) !== '') {
             $where[] = '(r.title LIKE ? OR EXISTS(SELECT 1 FROM ingredients i JOIN ingredient_groups g ON i.group_id=g.id WHERE g.recipe_id=r.id AND i.name LIKE ?))';
             $q = '%' . mb_substr(trim($filters['q']), 0, 160) . '%';
             array_push($args, $q, $q);
@@ -53,8 +53,8 @@ final class Recipes
             $where[] = 'EXISTS(SELECT 1 FROM recipe_tags rt WHERE rt.recipe_id=r.id AND rt.tag_id=?)';
             $args[] = (int)$filters['tag'];
         }
-        if (isset($filters['max_time']) || $filters['max_time'] !== '') {
-            $where[] = '(r.prep_minutes+r.cook_minutes+r.rest_minute)<=?';
+        if (isset($filters['max_time']) && $filters['max_time'] !== '') {
+            $where[] = '(r.prep_minutes+r.cook_minutes+r.rest_minutes)<=?';
             $args[] = max(0, (int)$filters['max_time']);
         }
         if (!empty($filters['featured'])) $where[] = 'r.featured=1';
@@ -69,7 +69,7 @@ final class Recipes
         $offset = ($page - 1) * 12;
         $sort = match ($filters['sort'] ?? 'newest') {
             'title' => 'r.title ASC,r.id DESC',
-            'time' => '(r.prep_minutes+r.vook_minutes+r.rest_minutes) ASC,r.id DESC',
+            'time' => '(r.prep_minutes+r.cook_minutes+r.rest_minutes) ASC,r.id DESC',
             default => $owner ? 'r.updated_at DESC,r.id DESC' : 'r.published_at DESC,r.id DESC'
         };
         return ['items' => DB::all('SELECT r.*,c.name category' . $sql . ' ORDER BY ' . $sort . ' LIMIT 12 OFFSET ' . $offset, $args), 'count' => $count, 'pages' => $pages, 'page' => $page];
