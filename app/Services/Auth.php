@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace Timpla\Services;
 
 use Timpla\DB;
@@ -9,14 +12,15 @@ final class Auth
     {
         return !empty($_SESSION['owner_id']) && DB::one('SELECT id FROM owners WHERE id=?', [$_SESSION['owner_id']]) !== null;
     }
-    public function requireOwner(): void
+    public static function requireOwner(): void
     {
-        if (!self::owner()) \abort(403, 'Owner access. Please sign in.');
+        if (!self::owner()) \abort(403, 'Owner access is required. Please sign in.');
         header('Cache-Control: no-store');
         header('X-Robots-Tag: noindex, nofollow');
     }
     public static function attempt(string $email, string $password): bool
     {
+        // REMOTE_ADDR only: do not trust arbitrary X-Forwarded-For headers.
         $key = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'cli');
         $path = ROOT . '/storage/rate/' . $key . '.json';
         $fp = fopen($path, 'c+');
@@ -33,6 +37,11 @@ final class Auth
             ftruncate($fp, 0);
             rewind($fp);
             fwrite($fp, json_encode(['attempts' => $attempts]));
+            if (!$ok || !$user) return false;
+            session_regenerate_id(true);
+            $_SESSION['owner_id'] = (int)$user['id'];
+            $_SESSION['csrf'] = bin2hex(random_bytes(32));
+            if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) DB::query('UPDATE owners SET password_hash=? WHERE id=?', [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
             return true;
         } finally {
             flock($fp, LOCK_UN);
