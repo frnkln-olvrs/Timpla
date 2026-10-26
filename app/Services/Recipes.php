@@ -80,6 +80,36 @@ final class Recipes
         };
         return ['items' => DB::all('SELECT r.*,c.name category' . $sql . ' ORDER BY ' . $sort . ' LIMIT 12 OFFSET ' . $offset, $args), 'count' => $count, 'pages' => $pages, 'page' => $page];
     }
+    public static function save(array $r, ?int $id, int $expectedVersion): int
+    {
+        $pdo = DB::connection();
+        $pdo->beginTransaction();
+        try {
+            if ($id) {
+                $current = DB::one('SELECT version FROM recipes WHERE id=? FOR UPDATE', [$id]);
+                if (!$current || $expectedVersion !== (int)$current['version']) throw new \InvalidArgumentException('This recipe changed in another tab. Copy your edits, reload, and try again.');
+            }
+            if (DB::one('SELECT id FROM recipes WHERE slug=? AND id<>?', [$r['slug'], $id ?? 0])) throw new \InvalidArgumentException('That URL slug is already used. Choose a different one.');
+            $fields = ['title', 'slug', 'description', 'story', 'category_id', 'difficulty', 'prep_minutes', 'cook_minutes', 'rest_minutes', 'servings', 'serving_label', 'cover_image_id', 'cover_alt', 'focal_x', 'focal_y', 'tips', 'substitutions', 'storage_notes', 'source_name', 'source_url', 'status', 'featured', 'is_sample'];
+            $values = array_map(fn($f) => $r[$f], $fields);
+            if ($id) {
+                DB::query('UPDATE recipes SET ' . implode(',', array_map(fn($f) => $f . '=?', $fields)) . ",version=version+1,updated_at=UTC_TIMESTAMP(),published_at=IF(?='published',COALESCE(published_at,UTC_TIMESTAMP()),published_at) WHERE id=?", [...$values, $r['status'], $id]);
+                DB::query('DELETE FROM ingredient_groups WHERE recipe_id=?', [$id]);
+                DB::query('DELETE FROM instruction_steps WHERE recipe_id=?', [$id]);
+                DB::query('DELETE FROM recipe_tags WHERE recipe_id=?', [$id]);
+            } else {
+                DB::query('INSERT INTO recipes (' . implode(',', $fields) . ',published_at) VALUES(' . implode(',', array_fill(0, count($fields), '?')) . ",IF(?='published',UTC_TIMESTAMP(),NULL))", [...$values, $r['status']]);
+                $id = DB::id();
+            }
+            foreach ($r['groups'] as $pos => $g) {
+                DB::query('INSERT INTO ingredient_groups(recipe_id,name,position) VALUES(?,?,?)', [$id, $g['name'], $pos]);
+                $gid = DB::id();
+                foreach ($g['items'] as $ip => $i) DB::query('INSERT INTO ingredients(group_id,name,quantity,unit,note,amount_text,position) VALUES(?,?,?,?,?,?,?)', [$gid, $i['name'], $i['quantity'], $i['unit'], $i['note'], $i['amount_text'], $ip]);
+            }
+            $pdo->commit();
+            return $id;
+        }
+    }
     public static function duplicate(int $id): int
     {
         $r = self::find($id, true);
