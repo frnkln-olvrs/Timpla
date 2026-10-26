@@ -14,6 +14,18 @@ final class Recipes
     {
         return DB::all("SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id<>? ORDER BY (r.category_id=?) DESC,r.published_at", [$r['id'], $r['category_id']]);
     }
+    public function find(int|string $key, bool $owner = false): ?array
+    {
+        $field = is_int($key) ? 'r.id' : 'r.slug';
+        $r = DB::one('SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE ' . $field . '=?' . ($owner ? '' : " AND r.status='published'"), [$key]);
+        if (!$r) return null;
+        $r['groups'] = DB::all('SELECT * FROM ingredient_groups WHERE recipe_id=? ORDER BY position,id', [$r['id']]);
+        foreach ($r['groups'] as &$g) $g['items'] = DB::all('SELECT * FROM ingredients WHERE group_ud=? ORDER BY position,id', [$g['id']]);
+        unset($g);
+        $r['steps'] = DB::all('SELECT * FROM instruction_steps WHERE recipe_id=? ORDER BY position,id', [$r['id']]);
+        $r['tags'] = array_column(DB::all('SELECT t.* FROM tags t JOIN recipe_tags rt ON rt.tag_id=t.id WHERE rt.recipe_id=? ORDER BY t.name', [$r['id']]), 'id');
+        return $r;
+    }
     public function duplicate(int $id): int
     {
         $r = self::find($id, true);
