@@ -80,7 +80,7 @@ final class Recipes
         };
         return ['items' => DB::all('SELECT r.*,c.name category' . $sql . ' ORDER BY ' . $sort . ' LIMIT 12 OFFSET ' . $offset, $args), 'count' => $count, 'pages' => $pages, 'page' => $page];
     }
-    public function input(array $p, ?array $existing): array
+    public static function input(array $p, ?array $existing): array
     {
         $r = array_merge(self::blank(), $existing ?? []);
         $limits = ['title' => 180, 'slug' => 190, 'description' => 2000, 'story' => 20000, 'serving_label' => 60, 'cover_alt' => 250, 'tips' => 10000, 'substitutions' => 10000, 'storage_notes' => 10000, 'source_name' => 250, 'source_url' => 2048];
@@ -90,6 +90,7 @@ final class Recipes
             $r[$k] = $v;
         }
         if ($r['slug'] === '') $r['slug'] = $existing['slug'] ?? \slugify($r['title'] ?: 'draft-' . bin2hex(random_bytes(4)));
+        if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $r['slug'])) throw new \InvalidArgumentException('The URL slug must contain lowercase letters, numbers, and single hyphens.');
         if ($r['source_url'] !== '' && (!filter_var($r['source_url'], FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($r['source_url'], PHP_URL_SCHEME)), ['http', 'https'], true))) throw new \InvalidArgumentException('The source URL must begin with http:// or https://.');
         $r['difficulty'] = in_array($p['difficulty'] ?? '', ['Easy', 'Medium', 'Advanced'], true) ? $p['difficulty'] : 'Easy';
         foreach (['prep_minutes', 'cook_minutes', 'rest_minutes'] as $k) {
@@ -106,6 +107,24 @@ final class Recipes
         $r['is_sample'] = isset($p['is_sample']) ? 1 : 0;
         $r['tags'] = array_values(array_unique(array_map('intval', is_array($p['tags'] ?? null) ? $p['tags'] : [])));
         foreach ($r['tags'] as $tag) if (!DB::one('SELECT id FROM tags WHERE id=?', [$tag])) throw new \InvalidArgumentException('Choose existing tags.');
+        $data = json_decode($p['recipe_data'] ?? '{}', true, 64, JSON_THROW_ON_ERROR);
+        if (!is_array($data) || !is_array($data['groups'] ?? null) || !is_array($data['steps'] ?? null)) throw new \InvalidArgumentException('The ingredient and step data could not be read.');
+        if (count($data['groups']) > 30 || count($data['steps']) > 100) throw new \InvalidArgumentException('Limit recipes to 30 ingredient groups and 100 steps.');
+        $r['groups'] = [];
+        $rows = 0;
+        foreach ($data['groups'] as $g) {
+            $group = ['name' => mb_substr(trim((string)($g['name'] ?? '')), 0, 120), 'items' => []];
+            foreach (($g['items'] ?? []) as $i) {
+                if (++$rows > 250) throw new \InvalidArgumentException('Limit recipes to 250 ingredient rows.');
+                if (trim((string)($i['name'] ?? '')) === '') continue;
+                $item = [];
+                foreach (['name' => 160, 'unit' => 60, 'note' => 250, 'amount_text' => 120] as $k => $max) $item[$k] = mb_substr(trim((string)($i[$k] ?? '')), 0, $max);
+                $item['quantity'] = Quantity::parse($i['quantity'] ?? '');
+                if ($item['quantity'] !== null && $item['amount_text'] !== '') throw new \InvalidArgumentException('Use either a numeric quantity or a text amount for each ingredient.');
+                $group['items'][] = $item;
+            }
+            $r['groups'][] = $group;
+        }
         $validImages = array_filter(array_column($existing['steps'] ?? [], 'image_id'));
         $r['steps'] = [];
         foreach ($data['steps'] as $s) {
@@ -115,7 +134,7 @@ final class Recipes
             if ($timer === false || $timer < 0 || $timer > 604800) throw new \InvalidArgumentException('Timers must be whole seconds between 0 and 604800.');
             $r['steps'][] = ['title' => mb_substr(trim((string)($s['title'] ?? '')), 0, 180), 'body' => mb_substr(trim((string)($s['body'] ?? '')), 0, 20000), 'image_id' => !empty($s['remove_image']) ? null : $image, 'image_alt' => mb_substr(trim((string)($s['image_alt'] ?? '')), 0, 250), 'timer_seconds' => $timer, 'upload_key' => preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($s['upload_key'] ?? ''))];
         }
-        if (isset($p['remove_cover'])) = null;
+        if (isset($p['remove_cover'])) $r['cover_image_id'] = null;
         return $r;
     }
     public static function save(array $r, ?int $id, int $expectedVersion): int
