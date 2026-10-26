@@ -20,4 +20,8 @@ final class PublicController
         echo '</urlset>';
         exit;
     }
+    public function gallery(): void
+    {
+        \view('gallery', ['title' => 'Explore recipes • Timpla', 'result' => Recipes::catalog($_GET), 'categories' => DB::all('SELECT * FROM categories ORDER BY name'), 'tags' => DB::all('SELECT * FROM tags ORDER BY name')]);
+    }
 }
