@@ -40,9 +40,15 @@ final class OwnerController
                 $r = Recipes::input($_POST, $existing);
                 $new = Images::upload($_FILES['cover'] ?? ['error' => UPLOAD_ERR_NO_FILE]);
                 if ($new) $r['cover_image_id'] = $new;
+                foreach ($r['steps'] as &$step) {
+                    $key = $step['upload_key'];
+                    $uploaded = Images::upload($_FILES['step_' . $key] ?? ['error' => UPLOAD_ERR_NO_FILE]);
+                    if ($uploaded) $step['image_id'] = $uploaded;
+                }
                 unset($step);
                 $action = $_POST['intent'] ?? 'draft';
                 $r['status'] = $action === 'publish' ? 'published' : ($action === 'preview' ? ($existing['status'] ?? 'draft') : 'draft');
+                if ($r['status'] === 'published') $errors = Recipes::publicationErrors($r);
                 if (!$errors) {
                     $saved = Recipes::save($r, $id, (int)($_POST['version'] ?? 0));
                     \flash($action === 'preview' ? 'Saved for preview.' : 'Recipe saved.');
@@ -52,13 +58,14 @@ final class OwnerController
             } catch (\InvalidArgumentException | \JsonException $e) {
                 $errors[] = $e->getMessage();
             }
+            // Preserve raw user input, including fractional quantities, when validation fails.
             $raw = json_decode($_POST['recipe_data'] ?? '{}', true);
             foreach (['title', 'slug', 'description', 'story', 'category_id', 'difficulty', 'prep_minutes', 'cook_minutes', 'rest_minutes', 'servings', 'serving_label', 'cover_alt', 'focal_x', 'focal_y', 'tips', 'substitutions', 'storage_notes', 'source_name', 'source_url'] as $key) if (isset($_POST[$key])) $r[$key] = $_POST[$key];
             $r['tags'] = array_map('intval', is_array($_POST['tags'] ?? null) ? $_POST['tags'] : []);
-            $r['featured'] = isset($_POST['feaured']);
+            $r['featured'] = isset($_POST['featured']);
             $r['is_sample'] = isset($_POST['is_sample']);
             if (is_array($raw['groups'] ?? null)) $r['groups'] = $raw['groups'];
-            if (is_array($raw['sreps'] ?? null)) $r['seps'] = $raw['steps'];
+            if (is_array($raw['steps'] ?? null)) $r['steps'] = $raw['steps'];
             $r['version'] = (int)($_POST['version'] ?? 0);
             $errors[] = 'Your text is preserved. Re-select uploaded files after correcting the form.';
         }
