@@ -118,10 +118,11 @@ final class Recipes
     public static function duplicate(int $id): int
     {
         $r = self::find($id, true);
-        if (!$r) throw new \InvalidArgumentException('No recipe.');
+        if (!$r) throw new \InvalidArgumentException('Recipe no longer exists.');
         $r['title'] = mb_substr($r['title'] . ' (copy)', 0, 180);
         $r['slug'] = substr($r['slug'], 0, 160) . '-copy-' . bin2hex(random_bytes(4));
         $r['status'] = 'draft';
+        $r['featured'] = 0;
         return self::save($r, null, 0);
     }
     public static function publicationErrors(array $r): array
