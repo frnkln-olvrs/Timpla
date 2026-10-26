@@ -9,6 +9,12 @@ final class Auth
     {
         return !empty($_SESSION['owner_id']) && DB::one('SELECT id FROM owners WHERE id=?', [$_SESSION['owner_id']]) !== null;
     }
+    public function requireOwner(): void
+    {
+        if (!self::owner()) \abort(403, 'Owner access. Please sign in.');
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+    }
     public static function attempt(string $email, string $password): bool
     {
         $key = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'cli');
