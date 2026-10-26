@@ -106,8 +106,13 @@ final class Recipes
                 $gid = DB::id();
                 foreach ($g['items'] as $ip => $i) DB::query('INSERT INTO ingredients(group_id,name,quantity,unit,note,amount_text,position) VALUES(?,?,?,?,?,?,?)', [$gid, $i['name'], $i['quantity'], $i['unit'], $i['note'], $i['amount_text'], $ip]);
             }
+            foreach ($r['steps'] as $pos => $s) DB::query('INSERT INTO instruction_steps(recipe_id,title,body,image_id,image_alt,timer_seconds,position) VALUES(?,?,?,?,?,?,?)', [$id, $s['title'], $s['body'], $s['image_id'] ?: null, $s['image_alt'], $s['timer_seconds'], $pos]);
+            foreach ($r['tags'] as $tag) DB::query('INSERT INTO recipe_tags(recipe_id,tag_id) VALUES(?,?)', [$id, $tag]);
             $pdo->commit();
             return $id;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
         }
     }
     public static function duplicate(int $id): int
