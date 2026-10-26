@@ -10,39 +10,19 @@ final class Recipes
     {
         return ['id' => 0, 'title' => '', 'slug' => '', 'description' => '', 'story' => '', 'category_id' => null, 'difficulty' => 'Easy', 'prep_minutes' => 0, 'cook_minutes' => 0, 'rest_minutes' => 0, 'servings' => 4, 'serving_label' => 'people', 'cover_image_id' => null, 'cover_alt' => '', 'focal_x' => 50, 'focal_y' => 50, 'tips' => '', 'substitutions' => '', 'storage_notes' => '', 'source_name' => '', 'source_url' => '', 'status' => 'draft', 'featured' => 0, 'is_sample' => 0, 'version' => 0, 'groups' => [['name' => 'Main ingredients', 'items' => [['name' => '', 'quantity' => '', 'unit' => '', 'note' => '', 'amount_text' => '']]]], 'steps' => [['title' => '', 'body' => '', 'image_id' => null, 'image_alt' => '', 'timer_seconds' => 0]], 'tags' => []];
     }
-    public static function related(array $r): array
-    {
-        return DB::all("SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id<>? ORDER BY (r.category_id=?) DESC,r.published_at", [$r['id'], $r['category_id']]);
-    }
-    public static function publishedIds(array $ids): array
-    {
-        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids), fn($v) => $v > 0))), 0, 100);
-        if (!$ids) return [];
-        return DB::all("SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (" . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY r.title', $ids);
-    }
-    public function find(int|string $key, bool $owner = false): ?array
+    public static function find(int|string $key, bool $owner = false): ?array
     {
         $field = is_int($key) ? 'r.id' : 'r.slug';
         $r = DB::one('SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE ' . $field . '=?' . ($owner ? '' : " AND r.status='published'"), [$key]);
         if (!$r) return null;
         $r['groups'] = DB::all('SELECT * FROM ingredient_groups WHERE recipe_id=? ORDER BY position,id', [$r['id']]);
-        foreach ($r['groups'] as &$g) $g['items'] = DB::all('SELECT * FROM ingredients WHERE group_ud=? ORDER BY position,id', [$g['id']]);
+        foreach ($r['groups'] as &$g) $g['items'] = DB::all('SELECT * FROM ingredients WHERE group_id=? ORDER BY position,id', [$g['id']]);
         unset($g);
         $r['steps'] = DB::all('SELECT * FROM instruction_steps WHERE recipe_id=? ORDER BY position,id', [$r['id']]);
         $r['tags'] = array_column(DB::all('SELECT t.* FROM tags t JOIN recipe_tags rt ON rt.tag_id=t.id WHERE rt.recipe_id=? ORDER BY t.name', [$r['id']]), 'id');
         return $r;
     }
-    public function duplicate(int $id): int
-    {
-        $r = self::find($id, true);
-        if (!$r) throw new \InvalidArgumentException('Recipe no longer exists.');
-        $r['title'] = mb_substr($r['title'] . ' (copy)', 0, 180);
-        $r['slug'] = substr($r['slug'], 0, 160) . '-copy-' . bin2hex(random_bytes(4));
-        $r['status'] = 'draft';
-        $r['featured'] = 0;
-        return self::save($r, null, 0);
-    }
-    public function catalog(array $filters = [], bool $owner = false): array
+    public static function catalog(array $filters = [], bool $owner = false): array
     {
         $where = [$owner ? '1=1' : "r.status='published'"];
         $args = [];
@@ -79,6 +59,29 @@ final class Recipes
             default => $owner ? 'r.updated_at DESC,r.id DESC' : 'r.published_at DESC,r.id DESC'
         };
         return ['items' => DB::all('SELECT r.*,c.name category' . $sql . ' ORDER BY ' . $sort . ' LIMIT 12 OFFSET ' . $offset, $args), 'count' => $count, 'pages' => $pages, 'page' => $page];
+    }
+    public static function related(array $r): array
+    {
+        return DB::all("SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id<>? ORDER BY (r.category_id=?) DESC,r.published_at DESC LIMIT 3", [$r['id'], $r['category_id']]);
+    }
+    public static function publishedIds(array $ids): array
+    {
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids), fn($v) => $v > 0))), 0, 100);
+        if (!$ids) return [];
+        return DB::all("SELECT r.*,c.name category FROM recipes r LEFT JOIN categories c ON c.id=r.category_id WHERE r.status='published' AND r.id IN (" . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY r.title', $ids);
+    }
+    public static function publicationErrors(array $r): array
+    {
+        $errors = [];
+        if (trim($r['title']) === '') $errors[] = 'A title is required to publish.';
+        if (trim($r['description']) === '') $errors[] = 'A description is required to publish.';
+        if (empty($r['cover_image_id'])) $errors[] = 'A cover photograph is required to publish.';
+        if ((float)$r['servings'] <= 0) $errors[] = 'Servings must be greater than zero to publish.';
+        $ingredients = 0;
+        foreach ($r['groups'] as $g) foreach ($g['items'] as $i) if (trim($i['name']) !== '') $ingredients++;
+        if (!$ingredients) $errors[] = 'Add at least one ingredient before publishing.';
+        if (!count(array_filter($r['steps'], fn($s) => trim($s['body']) !== ''))) $errors[] = 'Add at least one instruction before publishing.';
+        return $errors;
     }
     public static function input(array $p, ?array $existing): array
     {
@@ -181,16 +184,5 @@ final class Recipes
         $r['status'] = 'draft';
         $r['featured'] = 0;
         return self::save($r, null, 0);
-    }
-    public static function publicationErrors(array $r): array
-    {
-        $errors = [];
-        if (trim($r['title']) === '') $erors[] = 'A title is required to publish.';
-        if (trim($r['description']) === '') $errors[] = 'A description is required to publish.';
-        if ((float)$r['servings'] <= 0) $errors[] = 'Servings must be greater than zero to publish.';
-        $ingredients = 0;
-        if (!$ingredients) $errors[] = 'Add at least one ingredient before publishing.';
-        if (!count(array_filter($r['sreps'], fn($s) => trim($s['body']) !== ''))) $errors[] = 'Add at least one instruction before publishing.';
-        return $errors;
     }
 }
