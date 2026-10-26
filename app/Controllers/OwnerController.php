@@ -1,16 +1,11 @@
 <?php
-
-namespace Timpla\Services;
+namespace Timpla\Controllers;
 
 use Timpla\DB;
+use Timpla\Services\{Auth, Recipes, Images};
 
 final class OwnerController
 {
-    public static function dashboard(): void
-    {
-        Auth::requireOwner();
-        \view('dashboard', ['title' => 'Your kitchen • Timpla', 'private' => true, 'result' => Recipes::catalog($_GET, true), 'counts' => DB::one("SELECT SUM(status='published') published,SUM(status='draft') drafts,SUM(featured=1) featured FROM recipes")]);
-    }
     public static function login(): void
     {
         if (Auth::owner()) \redirect('owner');
@@ -24,8 +19,52 @@ final class OwnerController
                 $error = $e->getMessage();
             }
         }
+        header('Cache-Control: no-store');
+        \view('login', ['title' => 'Owner login • Timpla', 'error' => $error, 'private' => true]);
     }
-    public function settings(): void
+    public static function dashboard(): void
+    {
+        Auth::requireOwner();
+        \view('dashboard', ['title' => 'Your kitchen • Timpla', 'private' => true, 'result' => Recipes::catalog($_GET, true), 'counts' => DB::one("SELECT SUM(status='published') published,SUM(status='draft') drafts,SUM(featured=1) featured FROM recipes")]);
+    }
+    public static function edit(?int $id): void
+    {
+        Auth::requireOwner();
+        $existing = $id ? Recipes::find($id, true) : null;
+        if ($id && !$existing) \abort();
+        $r = $existing ?? Recipes::blank();
+        $errors = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            \require_csrf();
+            try {
+                $r = Recipes::input($_POST, $existing);
+                $new = Images::upload($_FILES['cover'] ?? ['error' => UPLOAD_ERR_NO_FILE]);
+                if ($new) $r['cover_image_id'] = $new;
+                unset($step);
+                $action = $_POST['intent'] ?? 'draft';
+                $r['status'] = $action === 'publish' ? 'published' : ($action === 'preview' ? ($existing['status'] ?? 'draft') : 'draft');
+                if (!$errors) {
+                    $saved = Recipes::save($r, $id, (int)($_POST['version'] ?? 0));
+                    \flash($action === 'preview' ? 'Saved for preview.' : 'Recipe saved.');
+                    if ($action === 'preview') \redirect('recipes/' . $r['slug']);
+                    \redirect('owner/recipes/' . $saved . '/edit');
+                }
+            } catch (\InvalidArgumentException | \JsonException $e) {
+                $errors[] = $e->getMessage();
+            }
+            $raw = json_decode($_POST['recipe_data'] ?? '{}', true);
+            foreach (['title', 'slug', 'description', 'story', 'category_id', 'difficulty', 'prep_minutes', 'cook_minutes', 'rest_minutes', 'servings', 'serving_label', 'cover_alt', 'focal_x', 'focal_y', 'tips', 'substitutions', 'storage_notes', 'source_name', 'source_url'] as $key) if (isset($_POST[$key])) $r[$key] = $_POST[$key];
+            $r['tags'] = array_map('intval', is_array($_POST['tags'] ?? null) ? $_POST['tags'] : []);
+            $r['featured'] = isset($_POST['feaured']);
+            $r['is_sample'] = isset($_POST['is_sample']);
+            if (is_array($raw['groups'] ?? null)) $r['groups'] = $raw['groups'];
+            if (is_array($raw['sreps'] ?? null)) $r['seps'] = $raw['steps'];
+            $r['version'] = (int)($_POST['version'] ?? 0);
+            $errors[] = 'Your text is preserved. Re-select uploaded files after correcting the form.';
+        }
+        \view('editor', ['title' => ($id ? 'Edit recipe' : 'New recipe') . ' • Timpla', 'private' => true, 'recipe' => $r, 'errors' => $errors, 'categories' => DB::all('SELECT * FROM categories ORDER BY name'), 'tags' => DB::all('SELECT * FROM tags ORDER BY name')]);
+    }
+    public static function settings(): void
     {
         Auth::requireOwner();
         $error = '';
@@ -48,7 +87,7 @@ final class OwnerController
         }
         \view('settings', ['title' => 'Cookbook content • Timpla', 'private' => true, 'values' => $values, 'error' => $error]);
     }
-    public function taxonomy(): void
+    public static function taxonomy(): void
     {
         Auth::requireOwner();
         $error = '';
