@@ -80,6 +80,44 @@ final class Recipes
         };
         return ['items' => DB::all('SELECT r.*,c.name category' . $sql . ' ORDER BY ' . $sort . ' LIMIT 12 OFFSET ' . $offset, $args), 'count' => $count, 'pages' => $pages, 'page' => $page];
     }
+    public function input(array $p, ?array $existing): array
+    {
+        $r = array_merge(self::blank(), $existing ?? []);
+        $limits = ['title' => 180, 'slug' => 190, 'description' => 2000, 'story' => 20000, 'serving_label' => 60, 'cover_alt' => 250, 'tips' => 10000, 'substitutions' => 10000, 'storage_notes' => 10000, 'source_name' => 250, 'source_url' => 2048];
+        foreach ($limits as $k => $max) {
+            $v = trim((string)($p[$k] ?? ''));
+            if (mb_strlen($v) > $max) throw new \InvalidArgumentException(ucfirst(str_replace('_', ' ', $k)) . ' is too long.');
+            $r[$k] = $v;
+        }
+        if ($r['slug'] === '') $r['slug'] = $existing['slug'] ?? \slugify($r['title'] ?: 'draft-' . bin2hex(random_bytes(4)));
+        if ($r['source_url'] !== '' && (!filter_var($r['source_url'], FILTER_VALIDATE_URL) || !in_array(strtolower((string)parse_url($r['source_url'], PHP_URL_SCHEME)), ['http', 'https'], true))) throw new \InvalidArgumentException('The source URL must begin with http:// or https://.');
+        $r['difficulty'] = in_array($p['difficulty'] ?? '', ['Easy', 'Medium', 'Advanced'], true) ? $p['difficulty'] : 'Easy';
+        foreach (['prep_minutes', 'cook_minutes', 'rest_minutes'] as $k) {
+            $v = filter_var($p[$k] ?? 0, FILTER_VALIDATE_INT);
+            if ($v === false || $v < 0 || $v > 100000) throw new \InvalidArgumentException('Recipe times must be whole minutes between 0 and 100000.');
+            $r[$k] = $v;
+        }
+        $r['servings'] = Quantity::parse($p['servings'] ?? '') ?? 0;
+        if ($r['servings'] > 9999999) throw new \InvalidArgumentException('The serving count is too large.');
+        foreach (['focal_x', 'focal_y'] as $k) $r[$k] = max(0, min(100, (int)($p[$k] ?? 50)));
+        $r['category_id'] = !empty($p['category_id']) ? (int)$p['category_id'] : null;
+        if ($r['category_id'] && !DB::one('SELECT id FROM categories WHERE id=?', [$r['category_id']])) throw new \InvalidArgumentException('Choose an existing category.');
+        $r['featured'] = isset($p['featured']) ? 1 : 0;
+        $r['is_sample'] = isset($p['is_sample']) ? 1 : 0;
+        $r['tags'] = array_values(array_unique(array_map('intval', is_array($p['tags'] ?? null) ? $p['tags'] : [])));
+        foreach ($r['tags'] as $tag) if (!DB::one('SELECT id FROM tags WHERE id=?', [$tag])) throw new \InvalidArgumentException('Choose existing tags.');
+        $validImages = array_filter(array_column($existing['steps'] ?? [], 'image_id'));
+        $r['steps'] = [];
+        foreach ($data['steps'] as $s) {
+            $image = !empty($s['image_id']) ? (int)$s['image_id'] : null;
+            if ($image && !in_array($image, array_map('intval', $validImages), true)) throw new \InvalidArgumentException('Invalid step image reference.');
+            $timer = filter_var($s['timer_seconds'] ?? 0, FILTER_VALIDATE_INT);
+            if ($timer === false || $timer < 0 || $timer > 604800) throw new \InvalidArgumentException('Timers must be whole seconds between 0 and 604800.');
+            $r['steps'][] = ['title' => mb_substr(trim((string)($s['title'] ?? '')), 0, 180), 'body' => mb_substr(trim((string)($s['body'] ?? '')), 0, 20000), 'image_id' => !empty($s['remove_image']) ? null : $image, 'image_alt' => mb_substr(trim((string)($s['image_alt'] ?? '')), 0, 250), 'timer_seconds' => $timer, 'upload_key' => preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($s['upload_key'] ?? ''))];
+        }
+        if (isset($p['remove_cover'])) = null;
+        return $r;
+    }
     public static function save(array $r, ?int $id, int $expectedVersion): int
     {
         $pdo = DB::connection();
