@@ -11,4 +11,12 @@ if ($command === 'migrate') {
     }
     DB::connection()->exec(file_get_contents(ROOT . '/database/schema.sql'));
     echo "Schema created.\n";
+} elseif ($command === 'owner:create' || $command === 'owner:password') {
+    $email = strtolower(trim($argv[2] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
+        exit(1);
+    }
+    $password = getenv('TIMPLA_OWNER_PASSWORD');
+    unset($password);
+    putenv('TIMPLA_OWNER_PASSWORD');
 }
