@@ -23,6 +23,22 @@ if ($command === 'migrate') {
         fwrite(STDERR, "Supply a unique 12–72 byte password via TIMPLA_OWNER_PASSWORD or --password-stdin. Never pass a password as an argument. See README for a hidden prompt.\n");
         exit(1);
     }
+    if ($command === 'owner:create') {
+        if (DB::one('SELECT id FROM owners LIMIT 1')) {
+            fwrite(STDERR, "An owner already exists. Use owner:password to reset the existing account.\n");
+            exit(1);
+        }
+        DB::query('INSERT INTO owners(email,password_hash) VALUES(?,?)', [$email, password_hash($password, PASSWORD_DEFAULT)]);
+        echo "Owner created. Sign in at " . url('login') . ".\n";
+    } else {
+        $owner = DB::one('SELECT id FROM owners WHERE email=?', [$email]);
+        if (!$owner) {
+            fwrite(STDERR, "Owner not found.\n");
+            exit(1);
+        }
+        DB::query('UPDATE owners SET password_hash=? WHERE id=?', [password_hash($password, PASSWORD_DEFAULT), $owner['id']]);
+        echo "Owner password updated. Existing browser sessions must be signed out separately.\n";
+    }
     unset($password);
     putenv('TIMPLA_OWNER_PASSWORD');
 }
