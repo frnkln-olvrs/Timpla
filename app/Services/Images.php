@@ -15,9 +15,10 @@ final class Images
         if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] > \config('upload_max_dimension') || $info[0] * $info[1] > \config('upload_max_pixels')) throw new \InvalidArgumentException('Image dimensions exceed the configured limit or the image is malformed.');
         return [$info[0], $info[1], $mime];
     }
-    public function upload(array $file): ?int
+    public static function upload(array $file): ?int
     {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
+        if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) throw new \InvalidArgumentException('The image upload failed.');
         return self::import($file['tmp_name'], (int)$file['size']);
     }
     public static function accessible(int $id, bool $owner): bool
