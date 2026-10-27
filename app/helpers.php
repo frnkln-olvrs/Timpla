@@ -54,6 +54,17 @@ function view(string $name, array $vars = []): void
     $settings = Timpla\DB::settings();
     require ROOT . '/app/Views/layout.php';
 }
+function json_data(mixed $value): string
+{
+    return json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
+}
+function json_response(mixed $value): never
+{
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo json_data($value);
+    exit;
+}
 function slugify(string $value): string
 {
     $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value);
@@ -63,4 +74,20 @@ function slugify(string $value): string
 function total_time(array $r): int
 {
     return (int)$r['prep_minutes'] + (int)$r['cook_minutes'] + (int)$r['rest_minutes'];
+}
+function image_url(?int $id, int $width = 1200): string
+{
+    return $id ? url('media/' . $id . '/' . $width) : url('assets/placeholder.jpg');
+}
+function icon(string $name): string
+{
+    return '<svg class="icon" aria-hidden="true"><use href="' . e(url('assets/icons.svg')) . '#' . e($name) . '"></use></svg>';
+}
+function field(string $label, string $name, mixed $value = '', string $type = 'text', string $attrs = ''): void
+{
+    echo '<label class="field"><span>' . e($label) . '</span><input type="' . e($type) . '" name="' . e($name) . '" value="' . e($value) . '" ' . $attrs . '></label>';
+}
+function textarea(string $label, string $name, mixed $value = '', int $rows = 3): void
+{
+    echo '<label class="field"><span>' . e($label) . '</span><textarea name="' . e($name) . '" rows="' . $rows . '">' . e($value) . '</textarea></label>';
 }
