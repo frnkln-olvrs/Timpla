@@ -1,17 +1,23 @@
 <?php
+
 namespace Timpla\Services;
+
 use Timpla\DB;
-final class Images {
-    public static function validate(string $path,int $size): array {
-        if($size<1||$size>\config('upload_max_bytes'))throw new \InvalidArgumentException('The image exceeds the configured file-size limit');
-        $mime=(new \finfo(FILEINFO_MIME_TYPE))->file($path);
-        if(!in_array($mime,['image/jpeg','image/png'],true))throw new \InvalidArgumentException('Upload a JPEG, PNG, or WebP photograph. SVG is not accepted.');
-        $info=@getimagesize($path);
-        if(!$info||$info[0]<1||$info[1]<1||$info[0]>\config('upload_max_dimension')||$info[0]*$info[1]>\config('upload_max_pixels'))throw new \InvalidArgumentException('Image dimensions exceed the configured limit or the image is malformed.');
-        return [$info[0],$info[1],$mime];
+
+final class Images
+{
+    public static function validate(string $path, int $size): array
+    {
+        if ($size < 1 || $size > \config('upload_max_bytes')) throw new \InvalidArgumentException('The image exceeds the configured file-size limit');
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        if (!in_array($mime, ['image/jpeg', 'image/png'], true)) throw new \InvalidArgumentException('Upload a JPEG, PNG, or WebP photograph. SVG is not accepted.');
+        $info = @getimagesize($path);
+        if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] > \config('upload_max_dimension') || $info[0] * $info[1] > \config('upload_max_pixels')) throw new \InvalidArgumentException('Image dimensions exceed the configured limit or the image is malformed.');
+        return [$info[0], $info[1], $mime];
     }
-    public static function accessible(int $id,bool $owner): bool {
-        if($owner)return DB::one('SELECT id FROM image_assets WHERE id=?',[$id])!==null;
-        return DB::one("SELECT id FROM recipes WHERE status='published' AND cover_image_id=? UNION SELECT r.id FROM instruction_steps s JOIN recipes r ON r.id=s.recipe_id WHERE r.status='published' AND s.image_id=? UNION SELECT 0 AS id FROM site_settings WHERE setting_key='hero_image_id' AND setting_value=? LIMIT 1",[$id,$id,(string)$id])!==null;
+    public static function accessible(int $id, bool $owner): bool
+    {
+        if ($owner) return DB::one('SELECT id FROM image_assets WHERE id=?', [$id]) !== null;
+        return DB::one("SELECT id FROM recipes WHERE status='published' AND cover_image_id=? UNION SELECT r.id FROM instruction_steps s JOIN recipes r ON r.id=s.recipe_id WHERE r.status='published' AND s.image_id=? UNION SELECT 0 AS id FROM site_settings WHERE setting_key='hero_image_id' AND setting_value=? LIMIT 1", [$id, $id, (string)$id]) !== null;
     }
 }
