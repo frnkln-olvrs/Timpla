@@ -8,11 +8,12 @@ final class Images
 {
     public static function validate(string $path, int $size): array
     {
-        if ($size < 1 || $size > \config('upload_max_bytes')) throw new \InvalidArgumentException('The image exceeds the configured file-size limit');
+        if ($size < 1 || $size > \config('upload_max_bytes')) throw new \InvalidArgumentException('The image exceeds the configured file-size limit.');
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
-        if (!in_array($mime, ['image/jpeg', 'image/png'], true)) throw new \InvalidArgumentException('Upload a JPEG, PNG, or WebP photograph. SVG is not accepted.');
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) throw new \InvalidArgumentException('Upload a JPEG, PNG, or WebP photograph. SVG is not accepted.');
         $info = @getimagesize($path);
-        if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] > \config('upload_max_dimension') || $info[0] * $info[1] > \config('upload_max_pixels')) throw new \InvalidArgumentException('Image dimensions exceed the configured limit or the image is malformed.');
+        if (!$info || $info[0] < 1 || $info[1] < 1 || $info[0] > \config('upload_max_dimension') || $info[1] > \config('upload_max_dimension') || $info[0] * $info[1] > \config('upload_max_pixels')) throw new \InvalidArgumentException('Image dimensions exceed the configured limit or the image is malformed.');
+        if (($info['mime'] ?? '') !== $mime) throw new \InvalidArgumentException('Image type does not match its decoded header.');
         return [$info[0], $info[1], $mime];
     }
     public static function upload(array $file): ?int
