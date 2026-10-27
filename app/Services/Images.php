@@ -63,19 +63,28 @@ final class Images
         if ($owner) return DB::one('SELECT id FROM image_assets WHERE id=?', [$id]) !== null;
         return DB::one("SELECT id FROM recipes WHERE status='published' AND cover_image_id=? UNION SELECT r.id FROM instruction_steps s JOIN recipes r ON r.id=s.recipe_id WHERE r.status='published' AND s.image_id=? UNION SELECT 0 AS id FROM site_settings WHERE setting_key='hero_image_id' AND setting_value=? LIMIT 1", [$id, $id, (string)$id]) !== null;
     }
-    public function serve(int $id, int $width): never
+    public static function serve(int $id, int $width): never
     {
         $owner = Auth::owner();
         if (!self::accessible($id, $owner)) \abort();
         $a = DB::one('SELECT * FROM image_assets WHERE id=?', [$id]);
+        if (!$a) \abort();
+        $path = ROOT . '/storage/images/' . $a['filename'] . '-' . ($width === 480 ? 480 : 1200) . '.jpg';
         if (!is_file($path)) \abort();
         header('Content-Type: image/jpeg');
         header('Cache-Control: private, no-store');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
         exit;
     }
-    public function cleanup(): int
+    public static function cleanup(): int
     {
+        // CLI only, during maintenance: never race with a concurrent editor transaction.
         $assets = DB::all("SELECT a.* FROM image_assets a WHERE a.created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY) AND NOT EXISTS(SELECT 1 FROM recipes r WHERE r.cover_image_id=a.id) AND NOT EXISTS(SELECT 1 FROM instruction_steps s WHERE s.image_id=a.id) AND NOT EXISTS(SELECT 1 FROM site_settings x WHERE x.setting_key='hero_image_id' AND x.setting_value=CAST(a.id AS CHAR))");
+        foreach ($assets as $a) {
+            DB::query('DELETE FROM image_assets WHERE id=?', [$a['id']]);
+            foreach (['originals/' . $a['filename'], 'images/' . $a['filename'] . '-480.jpg', 'images/' . $a['filename'] . '-1200.jpg'] as $p) if (is_file(ROOT . '/storage/' . $p)) unlink(ROOT . '/storage/' . $p);
+        }
         return count($assets);
     }
 }
