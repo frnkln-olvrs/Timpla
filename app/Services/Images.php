@@ -18,8 +18,19 @@ final class Images
     public static function upload(array $file): ?int
     {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
-        if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) throw new \InvalidArgumentException('The image upload failed.');
+        if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) throw new \InvalidArgumentException('The image upload failed. Check server upload limits.');
         return self::import($file['tmp_name'], (int)$file['size']);
+    }
+    public function import(string $path, int $size): int
+    {
+        [$w, $h, $mime] = self::validate($path, $size);
+        $im = match ($mime) {
+            'image/jpeg' => @imagecreatefromjpeg($path),
+            'image/png' => @imagecreatefrompng($path),
+        };
+        if (!$im) throw new \InvalidArgumentException('The image cannot be decoded.');
+        $name = bin2hex(random_bytes(16));
+        $created = [];
     }
     public static function accessible(int $id, bool $owner): bool
     {
