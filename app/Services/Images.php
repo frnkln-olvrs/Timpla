@@ -33,12 +33,21 @@ final class Images
         $name = bin2hex(random_bytes(16));
         $created = [];
         try {
+            // Preserve original bytes privately only. Derivatives are flattened JPEGs without metadata.
             $original = ROOT . '/storage/originals/' . $name;
-            if (!copy($path, $original)) throw new \RuntimeException('Cant store original image.');
+            if (!copy($path, $original)) throw new \RuntimeException('Cannot store original image.');
             $created[] = $original;
             foreach ([480, 1200] as $width) {
                 $dw = min($width, $w);
                 $dh = max(1, (int)round($h * $dw / $w));
+                $dst = imagecreatetruecolor($dw, $dh);
+                $white = imagecolorallocate($dst, 255, 255, 255);
+                imagefill($dst, 0, 0, $white);
+                imagecopyresampled($dst, $im, 0, 0, 0, 0, $dw, $dh, $w, $h);
+                $out = ROOT . '/storage/images/' . $name . '-' . $width . '.jpg';
+                if (!imagejpeg($dst, $out, 86)) throw new \RuntimeException('Cannot write image derivative.');
+                $created[] = $out;
+                unset($dst);
             }
             DB::query('INSERT INTO image_assets(filename,width,height) VALUES(?,?,?)', [$name, $w, $h]);
             return DB::id();
