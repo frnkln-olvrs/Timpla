@@ -12,5 +12,9 @@ final class DB {
         }
         return self::$pdo;
     }
+    public static function query(string $sql,array $args=[]): \PDOStatement { $s=self::connection()->prepare($sql); $s->execute($args); return $s; }
+    public static function all(string $sql,array $args=[]): array { return self::query($sql,$args)->fetchAll(); }
+    public static function one(string $sql,array $args=[]): ?array { return self::query($sql,$args)->fetch() ?: null; }
+    public static function id(): int { return (int)self::connection()->lastInsertId(); }
     public static function settings(): array { return array_column(self::all('SELECT * FROM site_settings'),'setting_value','setting_key'); }
 }
