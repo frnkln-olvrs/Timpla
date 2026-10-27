@@ -14,9 +14,11 @@ if ($command === 'migrate') {
 } elseif ($command === 'owner:create' || $command === 'owner:password') {
     $email = strtolower(trim($argv[2] ?? ''));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
+        fwrite(STDERR, "Provide a valid email address.\n");
         exit(1);
     }
     $password = getenv('TIMPLA_OWNER_PASSWORD');
+    if (in_array('--password-stdin', $argv, true)) $password = rtrim(stream_get_contents(STDIN), "\r\n");
     unset($password);
     putenv('TIMPLA_OWNER_PASSWORD');
 }
