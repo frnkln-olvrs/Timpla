@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace Timpla\Controllers;
 
 use Timpla\DB;
