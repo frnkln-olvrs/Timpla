@@ -19,8 +19,8 @@ if ($command === 'migrate') {
     }
     $password = getenv('TIMPLA_OWNER_PASSWORD');
     if (in_array('--password-stdin', $argv, true)) $password = rtrim(stream_get_contents(STDIN), "\r\n");
-    if (!is_string($password) || strlen($password) < 1 || strlen($password) > 72) {
-        fwrite(STDERR, "Supply a unique 12–72 byte password via TIMPLA_OWNER_PASSWORD or --password-stdin.\n");
+    if (!is_string($password) || strlen($password) < 12 || strlen($password) > 72) {
+        fwrite(STDERR, "Supply a unique 12–72 byte password via TIMPLA_OWNER_PASSWORD or --password-stdin. Never pass a password as an argument. See README for a hidden prompt.\n");
         exit(1);
     }
     unset($password);
