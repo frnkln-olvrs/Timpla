@@ -21,16 +21,33 @@ final class Images
         if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) throw new \InvalidArgumentException('The image upload failed. Check server upload limits.');
         return self::import($file['tmp_name'], (int)$file['size']);
     }
-    public function import(string $path, int $size): int
+    public static function import(string $path, int $size): int
     {
         [$w, $h, $mime] = self::validate($path, $size);
         $im = match ($mime) {
             'image/jpeg' => @imagecreatefromjpeg($path),
             'image/png' => @imagecreatefrompng($path),
+            'image/webp' => @imagecreatefromwebp($path)
         };
         if (!$im) throw new \InvalidArgumentException('The image cannot be decoded.');
         $name = bin2hex(random_bytes(16));
         $created = [];
+        try {
+            $original = ROOT . '/storage/originals/' . $name;
+            if (!copy($path, $original)) throw new \RuntimeException('Cant store original image.');
+            $created[] = $original;
+            foreach ([480, 1200] as $width) {
+                $dw = min($width, $w);
+                $dh = max(1, (int)round($h * $dw / $w));
+            }
+            DB::query('INSERT INTO image_assets(filename,width,height) VALUES(?,?,?)', [$name, $w, $h]);
+            return DB::id();
+        } catch (\Throwable $e) {
+            foreach ($created as $f) @unlink($f);
+            throw $e;
+        } finally {
+            unset($im);
+        }
     }
     public static function accessible(int $id, bool $owner): bool
     {
