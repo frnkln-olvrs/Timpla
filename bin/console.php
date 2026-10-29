@@ -41,4 +41,10 @@ if ($command === 'migrate') {
     }
     unset($password);
     putenv('TIMPLA_OWNER_PASSWORD');
+} elseif ($command === 'images:cleanup') {
+    if (!in_array('--maintenance-confirmed', $argv, true)) {
+        fwrite(STDERR, "Stop web writes, back up storage, then add --maintenance-confirmed. Only unreferenced assets older than one day are removed.\n");
+        exit(1);
+    }
+    echo Images::cleanup() . " unreferenced image assets removed.\n";
 }
