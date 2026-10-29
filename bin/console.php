@@ -6,7 +6,8 @@ use Timpla\Services\{Images, Recipes};
 
 $command = $argv[1];
 if ($command === 'migrate') {
-    if (DB::one("SELECT COUNT n FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='recipes'")['n'] > 0) {
+    if (DB::one("SELECT COUNT(*) n FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='recipes'")['n'] > 0) {
+        fwrite(STDERR, "Schema already exists; migration stopped without changing it.\n");
         exit(1);
     }
     DB::connection()->exec(file_get_contents(ROOT . '/database/schema.sql'));
