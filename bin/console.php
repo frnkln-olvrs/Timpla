@@ -4,7 +4,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 use Timpla\DB;
 use Timpla\Services\{Images, Recipes};
 
-$command = $argv[1];
+$command = $argv[1] ?? 'help';
 if ($command === 'migrate') {
     if (DB::one("SELECT COUNT(*) n FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='recipes'")['n'] > 0) {
         fwrite(STDERR, "Schema already exists; migration stopped without changing it.\n");
@@ -74,4 +74,9 @@ if ($command === 'migrate') {
         exit(1);
     }
     echo Images::cleanup() . " unreferenced image assets removed.\n";
+} elseif ($command === 'doctor') {
+    foreach (['pdo_mysql', 'gd', 'fileinfo', 'mbstring', 'iconv', 'session'] as $extension) echo $extension . ': ' . (extension_loaded($extension) ? 'OK' : 'MISSING') . "\n";
+    echo 'Database: ' . (DB::one('SELECT 1 ok')['ok'] ? 'connected' : 'unavailable') . "\n";
+} else {
+    echo "Timpla commands:\n  php bin/console.php doctor\n  php bin/console.php migrate\n  php bin/console.php owner:create you@example.com [--password-stdin]\n  php bin/console.php owner:password you@example.com [--password-stdin]\n  php bin/console.php seed [--publish-demo]\n  php bin/console.php images:cleanup --maintenance-confirmed\n";
 }
