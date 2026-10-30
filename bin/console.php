@@ -45,10 +45,17 @@ if ($command === 'migrate') {
 } elseif ($command === 'seed') {
     $demo = in_array('--publish-demo', $argv, true);
     if ($demo && config('environment') !== 'development') {
+        fwrite(STDERR, "Demo publishing is allowed only when environment is development. Regular seeding creates drafts.\n");
         exit(1);
     }
     $samples = require ROOT . '/database/samples.php';
     $added = 0;
+    foreach ($samples as $sample) {
+        if (DB::one('SELECT id FROM recipes WHERE slug=?', [$sample['slug']])) continue;
+        DB::query('INSERT IGNORE INTO categories(name,slug) VALUES(?,?)', [$sample['category'], slugify($sample['category'])]);
+        $category = DB::one('SELECT id FROM categories WHERE name=?', [$sample['category']]);
+        $added++;
+    }
     echo $added . ' sample recipes added as ' . ($demo ? 'public development demos' : 'drafts') . ". Existing recipes were not changed.\n";
 } elseif ($command === 'images:cleanup') {
     if (!in_array('--maintenance-confirmed', $argv, true)) {
