@@ -42,6 +42,14 @@ if ($command === 'migrate') {
     }
     unset($password);
     putenv('TIMPLA_OWNER_PASSWORD');
+} elseif ($command === 'seed') {
+    $demo = in_array('--publish-demo', $argv, true);
+    if ($demo && config('environment') !== 'development') {
+        exit(1);
+    }
+    $samples = require ROOT . '/database/samples.php';
+    $added = 0;
+    echo $added . ' sample recipes added as ' . ($demo ? 'public development demos' : 'drafts') . ". Existing recipes were not changed.\n";
 } elseif ($command === 'images:cleanup') {
     if (!in_array('--maintenance-confirmed', $argv, true)) {
         fwrite(STDERR, "Stop web writes, back up storage, then add --maintenance-confirmed. Only unreferenced assets older than one day are removed.\n");
