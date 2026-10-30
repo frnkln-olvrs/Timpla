@@ -76,6 +76,7 @@ if ($command === 'migrate') {
     echo Images::cleanup() . " unreferenced image assets removed.\n";
 } elseif ($command === 'doctor') {
     foreach (['pdo_mysql', 'gd', 'fileinfo', 'mbstring', 'iconv', 'session'] as $extension) echo $extension . ': ' . (extension_loaded($extension) ? 'OK' : 'MISSING') . "\n";
+    foreach (['originals', 'images', 'logs', 'rate'] as $directory) echo 'storage/' . $directory . ': ' . (is_writable(ROOT . '/storage/' . $directory) ? 'writable' : 'NOT WRITABLE') . "\n";
     echo 'Database: ' . (DB::one('SELECT 1 ok')['ok'] ? 'connected' : 'unavailable') . "\n";
 } else {
     echo "Timpla commands:\n  php bin/console.php doctor\n  php bin/console.php migrate\n  php bin/console.php owner:create you@example.com [--password-stdin]\n  php bin/console.php owner:password you@example.com [--password-stdin]\n  php bin/console.php seed [--publish-demo]\n  php bin/console.php images:cleanup --maintenance-confirmed\n";
