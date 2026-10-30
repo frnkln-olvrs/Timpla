@@ -54,6 +54,17 @@ if ($command === 'migrate') {
         if (DB::one('SELECT id FROM recipes WHERE slug=?', [$sample['slug']])) continue;
         DB::query('INSERT IGNORE INTO categories(name,slug) VALUES(?,?)', [$sample['category'], slugify($sample['category'])]);
         $category = DB::one('SELECT id FROM categories WHERE name=?', [$sample['category']]);
+        DB::query('INSERT IGNORE INTO tags(name,slug) VALUES(?,?)', ['Everyday cooking', 'everyday-cooking']);
+        $tag = DB::one('SELECT id FROM tags WHERE slug=?', ['everyday-cooking']);
+        $r = array_merge(Recipes::blank(), $sample);
+        $r['category_id'] = (int)$category['id'];
+        $r['tags'] = [(int)$tag['id']];
+        $r['is_sample'] = 1;
+        $r['featured'] = $added < 3 ? 1 : 0;
+        $r['status'] = $demo ? 'published' : 'draft';
+        $r['cover_image_id'] = Images::import(ROOT . '/public/assets/placeholder.jpg', filesize(ROOT . '/public/assets/placeholder.jpg'));
+        $r['cover_alt'] = 'Labeled starter placeholder — replace with a photograph of ' . $r['title'];
+        Recipes::save($r, null, 0);
         $added++;
     }
     echo $added . ' sample recipes added as ' . ($demo ? 'public development demos' : 'drafts') . ". Existing recipes were not changed.\n";
