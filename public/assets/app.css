@@ -107,3 +107,14 @@
     --tw-contain-paint: ;
     --tw-contain-style:
 }
+
+html {
+    line-height: 1.5;
+    tab-size: 4;
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+}
+
+body {
+    line-height: inherit
+}
