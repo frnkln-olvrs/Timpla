@@ -7,3 +7,14 @@ use Timpla\Services\{Auth, Images};
 $path = rawurldecode((string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $base = base_path();
 if ($base !== '' && str_starts_with($path, $base . '/')) $path = substr($path, strlen($base));
+$path = '/' . trim($path, '/');
+$method = $_SERVER['REQUEST_METHOD'];
+if ($method === 'POST') {
+    if ($path === '/logout') {
+        Auth::requireOwner();
+        require_csrf();
+        Auth::logout();
+        redirect('');
+    } else abort(405, 'Method not allowed.');
+    exit;
+}
