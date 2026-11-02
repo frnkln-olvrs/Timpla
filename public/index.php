@@ -15,6 +15,13 @@ if ($method === 'POST') {
         require_csrf();
         Auth::logout();
         redirect('');
+    } elseif ($path === '/guest') {
+        require_csrf();
+        $_SESSION['guest'] = true;
+        redirect('recipes');
     } else abort(405, 'Method not allowed.');
     exit;
 }
+if ($path === '/') Cookbook::home();
+elseif ($path === '/recipes') Cookbook::gallery();
+else abort();
