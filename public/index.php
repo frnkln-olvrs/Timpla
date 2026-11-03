@@ -26,5 +26,6 @@ if ($path === '/') Cookbook::home();
 elseif ($path === '/recipes') Cookbook::gallery();
 elseif ($path === '/owner/settings') Owner::settings();
 elseif ($path === '/owner/categories') Owner::taxonomy();
+elseif (preg_match('~^/media/(\d+)/(480|1200)$~', $path, $m)) Images::serve((int)$m[1], (int)$m[2]);
 elseif ($path === '/sitemap.xml') Cookbook::sitemap();
 else abort();
