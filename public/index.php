@@ -24,4 +24,7 @@ if ($method === 'POST') {
 }
 if ($path === '/') Cookbook::home();
 elseif ($path === '/recipes') Cookbook::gallery();
+elseif ($path === '/owner/settings') Owner::settings();
+elseif ($path === '/owner/categories') Owner::taxonomy();
+elseif ($path === '/sitemap.xml') Cookbook::sitemap();
 else abort();
