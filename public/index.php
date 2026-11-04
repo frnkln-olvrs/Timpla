@@ -31,6 +31,9 @@ if ($method === 'POST') {
 }
 if ($path === '/') Cookbook::home();
 elseif ($path === '/recipes') Cookbook::gallery();
+elseif ($path === '/owner') Owner::dashboard();
+elseif ($path === '/owner/recipes/new') Owner::edit(null);
+elseif (preg_match('~^/owner/recipes/(\d+)/edit$~', $path, $m)) Owner::edit((int)$m[1]);
 elseif ($path === '/owner/settings') Owner::settings();
 elseif ($path === '/owner/categories') Owner::taxonomy();
 elseif (preg_match('~^/media/(\d+)/(480|1200)$~', $path, $m)) Images::serve((int)$m[1], (int)$m[2]);
