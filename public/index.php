@@ -26,12 +26,21 @@ if ($method === 'POST') {
         require_csrf();
         $_SESSION['guest'] = true;
         redirect('recipes');
-    } else abort(405, 'Method not allowed.');
+    } elseif ($path === '/owner/recipes/new') Owner::edit(null);
+    elseif (preg_match('~^/owner/recipes/(\d+)/edit$~', $path, $m)) Owner::edit((int)$m[1]);
+    elseif (preg_match('~^/owner/recipes/(\d+)/(publish|unpublish|duplicate|delete)$~', $path, $m)) Owner::action((int)$m[1], $m[2]);
+    elseif ($path === '/owner/settings') Owner::settings();
+    elseif ($path === '/owner/categories') Owner::taxonomy();
+    else abort(405, 'Method not allowed.');
     exit;
 }
 if ($path === '/') Cookbook::home();
 elseif ($path === '/recipes') Cookbook::gallery();
+elseif (preg_match('~^/recipes/([a-z0-9-]+)$~', $path, $m)) Cookbook::detail($m[1]);
 elseif ($path === '/api/recipes') Cookbook::api();
+elseif ($path === '/favorites') view('favorites', ['title' => 'Your favorites • Timpla', 'private' => true]);
+elseif ($path === '/shopping-list') view('shopping', ['title' => 'Shopping list • Timpla', 'private' => true]);
+elseif ($path === '/about') view('about', ['title' => 'About the cook • Timpla']);
 elseif ($path === '/owner') Owner::dashboard();
 elseif ($path === '/owner/recipes/new') Owner::edit(null);
 elseif (preg_match('~^/owner/recipes/(\d+)/edit$~', $path, $m)) Owner::edit((int)$m[1]);
@@ -39,4 +48,7 @@ elseif ($path === '/owner/settings') Owner::settings();
 elseif ($path === '/owner/categories') Owner::taxonomy();
 elseif (preg_match('~^/media/(\d+)/(480|1200)$~', $path, $m)) Images::serve((int)$m[1], (int)$m[2]);
 elseif ($path === '/sitemap.xml') Cookbook::sitemap();
-else abort();
+elseif ($path === '/robots.txt') {
+    header('Content-Type: text/plain');
+    echo "User-agent: *\nDisallow: " . base_path() . "/owner\nDisallow: " . base_path() . "/login\nSitemap: " . url('sitemap.xml');
+} else abort();
