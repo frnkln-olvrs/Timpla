@@ -1,30 +1,34 @@
 <section class="container section">
+    <?php require ROOT . '/app/Views/owner-nav.php'; ?>
     <div class="section-heading">
         <div>
-            <p class="eyebrow">OWNERS COOKBOOK</p>
+            <p class="eyebrow">OWNER'S COOKBOOK</p>
             <h1>Your kitchen.</h1>
         </div>
-        <a class="button" href="#">Create recipe</a>
+        <a class="button" href="<?= e(url('owner/recipes/new')) ?>">Create recipe</a>
     </div>
 
     <div class="stats-grid">
-        <div class="panel"><strong>1</strong>
-            <span>l</span>
-        </div>
+        <?php foreach (['published' => 'Published recipes', 'drafts' => 'Drafts', 'featured' => 'Featured recipes'] as $k => $l): ?>
+            <div class="panel"><strong><?= (int)$counts[$k] ?></strong>
+                <span><?= $l ?></span>
+            </div>
+        <?php endforeach; ?>
     </div>
 
     <form method="get" class="filter-panel">
+        <?php field('Find a recipe', 'q', $_GET['q'] ?? '', 'search'); ?>
         <label class="field">
             <span>Status</span>
             <select name="status">
                 <option value="">All recipes</option>
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
+                <option value="draft" <?= ($_GET['status'] ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option>
+                <option value="published" <?= ($_GET['status'] ?? '') === 'published' ? 'selected' : '' ?>>Published</option>
             </select>
         </label>
-        
+
         <button class="button">Search</button>
-        <a class="text-button">Clear</a>
+        <a class="text-button" href="<?= e(url('owner')) ?>">Clear</a>
     </form>
 
     <h2>Recently edited</h2>
@@ -35,38 +39,43 @@
                     <th>Recipe</th>
                     <th>Status</th>
                     <th>Category</th>
-                    <th>Updated</th>
+                    <th>Updated (UTC)</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>
-                        <div class="table-recipe">
-                            <img src="image.png" alt="">
-                            <a href="#"></a>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="pill">status</span>
-                    </td>
-                    <td>category</td>
-                    <td>update</td>
-                    <td>
-                        <div class="table-actions">
-                            <a href="#">Edit</a>
-                            <a href="#">Preview</a>
-                            <form method="post">
-                                <input type="hidden" name="version">
-                                <button class="text-button">label</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
+                <?php foreach ($result['items'] as $r): ?>
+                    <tr>
+                        <td>
+                            <div class="table-recipe">
+                                <img src="<?= e(image_url($r['cover_image_id'] ? (int)$r['cover_image_id'] : null, 480)) ?>" alt="">
+                                <a href="<?= e(url('owner/recipes/' . $r['id'] . '/edit')) ?>"><?= e($r['title'] ?: 'Untitled draft') ?></a>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="pill"><?= e($r['status']) ?></span>
+                        </td>
+                        <td><?= e($r['category'] ?: '—') ?></td>
+                        <td><?= e($r['updated_at']) ?></td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="<?= e(url('owner/recipes/' . $r['id'] . '/edit')) ?>">Edit</a>
+                                <a href="<?= e(url('recipes/' . $r['slug'])) ?>">Preview</a>
+                                <?php foreach (['duplicate' => 'Duplicate', ($r['status'] === 'published' ? 'unpublish' : 'publish') => ($r['status'] === 'published' ? 'Unpublish' : 'Publish'), 'delete' => 'Delete'] as $action => $label): ?>
+                                    <form method="post" action="<?= e(url('owner/recipes/' . $r['id'] . '/' . $action)) ?>" <?= $action === 'delete' ? 'data-confirm="Delete this recipe permanently?"' : '' ?>><?= csrf_field() ?>
+                                        <input type="hidden" name="version" value="<?= (int)$r['version'] ?>">
+                                        <button class="text-button <?= $action === 'delete' ? 'danger' : '' ?>"><?= $label ?></button>
+                                    </form>
+                                <?php endforeach; ?>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
             </tbody>
         </table>
     </div>
 
-    <!-- IF NO RECIPE -->
-    <p class="empty">Your cookbook starts here. Create your first recipe.</p>
+    <?php if (!$result['items']): ?>
+        <p class="empty">Your cookbook starts here. Create your first recipe.</p>
+        <?php endif; ?><?php require ROOT . '/app/Views/pagination.php'; ?>
 </section>
