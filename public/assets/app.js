@@ -8,4 +8,5 @@
         set(key, value) { const raw = JSON.stringify(value); memory[key] = raw; try { if (storageOK) localStorage.setItem(prefix + key, raw); } catch (e) { warnStorage(); } },
         clear() { Object.keys(memory).forEach(k => delete memory[k]); try { Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k)); } catch (e) { warnStorage(); } }
     };
+    function favorites() { return asArray(store.get('favorites', [])).map(Number).filter(Number.isSafeInteger).filter(x => x > 0).slice(0, 100); }
 })();
