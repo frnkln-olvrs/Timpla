@@ -10,5 +10,15 @@
     };
     function favorites() { return asArray(store.get('favorites', [])).map(Number).filter(Number.isSafeInteger).filter(x => x > 0).slice(0, 100); }
     function setTheme() { const t = $('#theme').value; try { localStorage.setItem(prefix + 'theme', t); } catch (e) { } const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('dark', dark); document.documentElement.style.colorScheme = dark ? 'dark' : 'light'; }
-    $('#theme')?.addEventListener('change',setTheme);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setTheme);
+    $('#theme')?.addEventListener('change', setTheme); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);
+    function shopping() { return asArray(store.get('shopping', [])).filter(i => i && typeof i.name === 'string' && (i.quantity === null || Number.isFinite(Number(i.quantity)))); }
+    function renderShopping() {
+        const root = $('#shopping-items'); if (!root) return; const items = shopping(); root.replaceChildren(); $('#shopping-empty').classList.toggle('hidden', items.length > 0);
+        items.forEach((item, index) => {
+            const row = node('div', 'shopping-row'), check = node('input'); check.type = 'checkbox'; check.checked = !!item.checked; check.setAttribute('aria-label', 'mark ' + item.name + ' as bought'); check.addEventListener('change', () => { items[index].checked = check.checked; store.set('shopping', items); row.classList.toggle('completed', check.checked); }); row.classList.toggle('completed', !!item.checked);
+            const info = node('div', 'shopping-info'); info.append(node('strong', '', item.name)); if (item.note) info.append(node('span', item.note)); if (item.sources?.length) info.append(node('small', 'muted', 'From: ' + item.sources.join(', ')));
+            const amount = node('label', 'field shopping-amount'); amount.append(node('span', 'sr-only', 'Quantity for ' + item.name)); const input = node('input'); input.value = item.quantity === null ? (item.amount_text || '') : C.formatQuantity(Number(item.quantity)); input.setAttribute('aria-label', 'Quantity for ' + item.name); input.addEventListener('change', () => { try { items[index].quantity = C.parseQuantity(input.value); items[index].amount_text = ''; } catch (e) { items[index].quantity = null; items[index].amount_text = input.value.slice(0, 120); } store.set('shopping', items); }); amount.append(input, node('span', 'small', item.unit || ''));
+            const remove = node('button', 'text-button danger no-print', 'Remove'); remove.setAttribute('aria-label', 'Remove ' + item.name); remove.addEventListener('click', () => { items.splice(index, 1); store.set('shopping', items); renderShopping(); }); row.append(info, amount, print, remove); root.append(row);
+        });
+    }
 })();
