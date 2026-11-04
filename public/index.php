@@ -9,6 +9,13 @@ $base = base_path();
 if ($base !== '' && str_starts_with($path, $base . '/')) $path = substr($path, strlen($base));
 $path = '/' . trim($path, '/');
 $method = $_SERVER['REQUEST_METHOD'];
+if (!in_array($method, ['GET', 'POST'], true)) abort(405, 'Method not allowed.');
+if ($method === 'POST' && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0 && empty($_POST) && empty($_FILES)) abort(413, 'This request exceeds the server upload limit. Go back and choose smaller images.');
+if ($path === '/login') {
+    Owner::login();
+    exit;
+}
+if (str_starts_with($path, '/owner')) Auth::requireOwner();
 if ($method === 'POST') {
     if ($path === '/logout') {
         Auth::requireOwner();
