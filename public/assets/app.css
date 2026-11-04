@@ -165,3 +165,16 @@ select {
 progress {
     vertical-align: baseline
 }
+
+table {
+    border-collapse: collapse;
+    min-width: 850px;
+    width: 100%;
+    font-size: .875rem
+}
+
+th {
+    font-size: .75rem;
+    color: var(--muted);
+    font-weight: 600
+}
