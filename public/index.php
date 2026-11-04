@@ -31,6 +31,7 @@ if ($method === 'POST') {
 }
 if ($path === '/') Cookbook::home();
 elseif ($path === '/recipes') Cookbook::gallery();
+elseif ($path === '/api/recipes') Cookbook::api();
 elseif ($path === '/owner') Owner::dashboard();
 elseif ($path === '/owner/recipes/new') Owner::edit(null);
 elseif (preg_match('~^/owner/recipes/(\d+)/edit$~', $path, $m)) Owner::edit((int)$m[1]);
