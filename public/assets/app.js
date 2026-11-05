@@ -47,4 +47,12 @@
             const remove = node('button', 'text-button danger no-print', 'Remove'); remove.setAttribute('aria-label', 'Remove ' + item.name); remove.addEventListener('click', () => { items.splice(index, 1); store.set('shopping', items); renderShopping(); }); row.append(check, info, amount, print, remove); root.append(row);
         });
     }
+    if(data){
+    const recipe=JSON.parse(data.dataset.json);
+    function enableAudio(){try{audioContext??=new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();}catch(e){}}
+    function beep(){if(!audioContext||audioContext.state!=='running')return;const o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.value=740;g.gain.value=0.12;o.connect(g);g.connect(audioContext.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.6);o.stop(audioContext.currentTime+.6);}
+    function showStep(){const s=recipe.steps[progress.step];if(!s)return;$('#step-position').textContent='STEP '+(progress.step+1)+' OF '+recipe.steps.length;$('#cooking-step-title').textContent=s.title||'Step '+(progress.step+1);$('#cooking-step-body').textContent=s.body;$('#step-done').checked=!!progress.done[progress.step];$('#previous-step').disabled=progress.step===0;$('#next-step').disabled=progress.step===recipe.steps.length-1;const img=$('#cooking-step-photo');img.classList.toggle('hidden',!s.image_id);if(s.image_id){img.src=base+'media/'+s.image_id+'/480';img.alt=s.image_alt||'';}$('#timer-panel').classList.toggle('hidden',!Number(s.timer_seconds));tick();}
+    setInterval(tick,500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+    updateQuantities();syncChecks();showStep();
+  }
 })();
