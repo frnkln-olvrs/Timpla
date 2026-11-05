@@ -47,12 +47,26 @@
             const remove = node('button', 'text-button danger no-print', 'Remove'); remove.setAttribute('aria-label', 'Remove ' + item.name); remove.addEventListener('click', () => { items.splice(index, 1); store.set('shopping', items); renderShopping(); }); row.append(check, info, amount, print, remove); root.append(row);
         });
     }
+    $('#manual-item')?.addEventListener('submit', event => { event.preventDefault(); const f = event.currentTarget, data = new FormData(f); let quantity = null, text = ''; try { quantity = C.parseQuantity(data.get('quantity')); } catch (e) { text = String(data.get('quantity')).slice(0, 120); } const name = String(data.get('name')).trim(); if (!name) return; const items = shopping(); if (items.length >= 1000) { toast('Your list is full. Clear some items first.'); return; } items.push({ id: Date.now() + '-' + Math.random(), name, quantity, amount_text: text, unit: String(data.get('unit')).trim(), note: '', sources: ['Manual item'], checked: false }); store.set('shopping', items); f.reset(); renderShopping(); });
+    $('#copy-list')?.addEventListener('click', () => copyText(shopping().map(i => (i.checked ? '[x] ' : '[ ] ') + (i.quantity === null ? (i.amount_text || '') : C.formatQuantity(i.quantity)) + ' ' + (i.unit || '') + ' ' + i.name + (i.note ? ' (' + i.note + ')' : '') + (i.sources?.length ? ' — ' + i.sources.join(', ') : '')).join('\n')));
+    const data = $('#recipe-data');
     if (data) {
         const recipe = JSON.parse(data.dataset.json), original = Number(recipe.servings) > 0 ? Number(recipe.servings) : 1, servings = $('#servings');
         function enableAudio() { try { audioContext ??= new (window.AudioContext || window.webkitAudioContext)(); audioContext.resume(); } catch (e) { } }
         function beep() { if (!audioContext || audioContext.state !== 'running') return; const o = audioContext.createOscillator(), g = audioContext.createGain(); o.frequency.value = 740; g.gain.value = 0.12; o.connect(g); g.connect(audioContext.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + .6); o.stop(audioContext.currentTime + .6); }
         function showStep() { const s = recipe.steps[progress.step]; if (!s) return; $('#step-position').textContent = 'STEP ' + (progress.step + 1) + ' OF ' + recipe.steps.length; $('#cooking-step-title').textContent = s.title || 'Step ' + (progress.step + 1); $('#cooking-step-body').textContent = s.body; $('#step-done').checked = !!progress.done[progress.step]; $('#previous-step').disabled = progress.step === 0; $('#next-step').disabled = progress.step === recipe.steps.length - 1; const img = $('#cooking-step-photo'); img.classList.toggle('hidden', !s.image_id); if (s.image_id) { img.src = base + 'media/' + s.image_id + '/480'; img.alt = s.image_alt || ''; } $('#timer-panel').classList.toggle('hidden', !Number(s.timer_seconds)); tick(); }
+        $('#start-cooking').addEventListener('click', () => { if (!recipe.steps.length) { toast('This draft does not have instructions yet.'); return; } enableAudio(); showStep(); buildCookingIngredients(); dialog.showModal(); });
+        $('#close-cooking').addEventListener('click', () => dialog.close());
+        $('#previous-step').addEventListener('click', () => { progress.step = Math.max(0, progress.step - 1); save(); showStep(); });
+        $('#next-step').addEventListener('click', () => { progress.step = Math.min(recipe.steps.length - 1, progress.step + 1); save(); showStep(); });
+        $('#step-done').addEventListener('change', event => { progress.done[progress.step] = event.target.checked; save(); });
+        function resetProgress() { progress = fresh(); outdated = false; $('#outdated-progress').classList.add('hidden'); save(); syncChecks(); buildCookingIngredients(); showStep(); }
+        $('#reset-progress').addEventListener('click', () => { if (confirm('Reset this recipe’s checklist, completed steps, and timers?')) resetProgress(); });
+        $('#reset-outdated').addEventListener('click', resetProgress);
+        $('#keep-progress').addEventListener('click', () => { progress.checks = staleProgress.checks || {}; outdated = false; $('#outdated-progress').classList.add('hidden'); save(); syncChecks(); buildCookingIngredients(); toast('Checklist kept. Steps and timers restarted for the new recipe version.'); });
         setInterval(tick, 500); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
         updateQuantities(); syncChecks(); showStep();
     }
+    window.addEventListener('storage', event => { if (event.key === prefix + 'favorites') { syncFavorites(); if ($('#favorites-grid')) loadFavorites(); } if (event.key === prefix + 'shopping') renderShopping(); });
+    syncFavorites(); loadFavorites(); renderShopping();
 })();
