@@ -10,5 +10,7 @@
         else throw Error('Use a quantity like 1.5, 1/2, or 1 1/2.');
         if (!Number.isFinite(n) || n < 0 || n > 99999999) throw Error('Quantity is outside the supported range.'); return n;
     }
-    return { parseQuantity };
+    function timerPause(timer, now = Date.now()) { return { ...timer, remaining: timerRemaining(timer, now), paused: true }; }
+    function timerResume(timer, now = Date.now()) { return { ...timer, target: now + Number(timer.remaining), paused: false }; }
+    return { parseQuantity, timerPause, timerResume };
 });
