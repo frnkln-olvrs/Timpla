@@ -1,3 +1,4 @@
+'use strict';
 (function () {
     const C = window.TimplaCore, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], base = document.body.dataset.base;
     const memory = {}, prefix = 'timpla:'; let storageOK = true;
@@ -8,9 +9,33 @@
         set(key, value) { const raw = JSON.stringify(value); memory[key] = raw; try { if (storageOK) localStorage.setItem(prefix + key, raw); } catch (e) { warnStorage(); } },
         clear() { Object.keys(memory).forEach(k => delete memory[k]); try { Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k)); } catch (e) { warnStorage(); } }
     };
+    let toastTimeout; function toast(message) { const t = $('#toast'); t.textContent = message; t.classList.remove('hidden'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => t.classList.add('hidden'), 4500); }
+    function node(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; }
+    const asArray = x => Array.isArray(x) ? x : [];
     function favorites() { return asArray(store.get('favorites', [])).map(Number).filter(Number.isSafeInteger).filter(x => x > 0).slice(0, 100); }
-    function syncFavorites() { const ids = favorites(); $$('[data-favorite]').forEach(b => { const saved = ids.includes(Number(b.dataset.favorite)); b.setAttribute('aria-pressed', String(saved)); b.classList.toggle('saved', saved); }); }function setTheme() { const t = $('#theme').value; try { localStorage.setItem(prefix + 'theme', t); } catch (e) { } const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('dark', dark); document.documentElement.style.colorScheme = dark ? 'dark' : 'light'; }
+    function syncFavorites() { const ids = favorites(); $$('[data-favorite]').forEach(b => { const saved = ids.includes(Number(b.dataset.favorite)); b.setAttribute('aria-pressed', String(saved)); b.classList.toggle('saved', saved); }); }
+    document.addEventListener('click', event => {
+        const b = event.target.closest('[data-favorite]'); if (b) { let ids = favorites(), id = Number(b.dataset.favorite); if (ids.includes(id)) ids = ids.filter(x => x !== id); else { if (ids.length >= 100) { toast('You can save up to 100 favorites. Remove one to add another.'); return; } ids.push(id); } store.set('favorites', ids); syncFavorites(); if ($('#favorites-grid')) loadFavorites(); }
+        if (event.target.closest('[data-print]')) window.print();
+    });
+    $$('form[data-confirm]').forEach(f => f.addEventListener('submit', event => { if (!confirm(f.dataset.confirm)) event.preventDefault(); }));
+    $('#clear-local')?.addEventListener('click', () => { if (confirm('Clear all Timpla favorites, shopping items, and cooking progress in this browser?')) { store.clear(); location.reload(); } });
+    $('#theme').value = (() => { try { return localStorage.getItem(prefix + 'theme') || 'system'; } catch (e) { return 'system'; } })();
+    function setTheme() { const t = $('#theme').value; try { localStorage.setItem(prefix + 'theme', t); } catch (e) { } const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('dark', dark); document.documentElement.style.colorScheme = dark ? 'dark' : 'light'; }
     $('#theme')?.addEventListener('change', setTheme); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);
+    $('.menu-toggle')?.addEventListener('click', () => { const b = $('.menu-toggle'), open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(open)); $('#navigation').classList.toggle('open', open); });
+    document.addEventListener('error', event => { if (event.target.tagName === 'IMG' && !event.target.dataset.fallback) { event.target.dataset.fallback = '1'; event.target.removeAttribute('srcset'); event.target.src = base + 'assets/placeholder.jpg'; } }, true);
+    async function copyText(text) { try { if (!navigator.clipboard) throw Error(); await navigator.clipboard.writeText(text); toast('Copied to clipboard.'); } catch (e) { const area = node('textarea'); area.value = text; area.className = 'copy-fallback'; document.body.append(area); area.select(); const ok = document.execCommand('copy'); area.remove(); if (ok) toast('Copied to clipboard.'); else prompt('Copy this text:', text); } }
+    async function loadFavorites() {
+        const status = $('#favorites-status'), grid = $('#favorites-grid'); if (!grid) return;
+        const ids = favorites(); grid.replaceChildren(); if (!ids.length) { status.textContent = 'No favorites yet. Tap a heart on a recipe to save it.'; return; }
+        status.textContent = 'Loading your favorites…';
+        try {
+            const response = await fetch(base + 'api/recipes?ids=' + ids.join(',')); if (!response.ok) throw Error(); const recipes = await response.json(); status.textContent = recipes.length + ' saved recipes available' + (recipes.length < ids.length ? ' • Some saved recipes are no longer public.' : '');
+            recipes.forEach(r => { const card = node('article', 'recipe-card'), photo = node('div', 'card-photo'), link = node('a'); link.href = r.url; const img = node('img'); img.src = r.image; img.alt = r.alt || r.title; img.loading = 'lazy'; link.append(img); const heart = node('button', 'favorite icon-button', '♥'); heart.dataset.favorite = r.id; heart.setAttribute('aria-label', 'Remove ' + r.title + ' from favorites'); photo.append(link, heart); const content = node('div', 'card-content'), title = node('h3'), a = node('a', '', r.title); a.href = r.url; title.append(a); content.append(node('p', 'eyebrow', r.category || 'From the kitchen'), title, node('p', 'muted clamp', r.description), node('p', 'card-meta', r.minutes + ' min · ' + r.servings + ' servings')); card.append(photo, content); grid.append(card); }); syncFavorites();
+        } catch (e) { status.textContent = 'Could not load current recipes. Please try again.'; const retry = node('button', 'button secondary', 'Retry'); retry.addEventListener('click', loadFavorites); status.append(' ', retry); }
+    }
+    $('#clear-favorites')?.addEventListener('click', () => { if (confirm('Clear all saved favorites?')) { store.set('favorites', []); loadFavorites(); syncFavorites(); } });
     function shopping() { return asArray(store.get('shopping', [])).filter(i => i && typeof i.name === 'string' && (i.quantity === null || Number.isFinite(Number(i.quantity)))); }
     function renderShopping() {
         const root = $('#shopping-items'); if (!root) return; const items = shopping(); root.replaceChildren(); $('#shopping-empty').classList.toggle('hidden', items.length > 0);
