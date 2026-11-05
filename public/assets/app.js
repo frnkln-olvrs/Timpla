@@ -48,6 +48,7 @@
         });
     }
     $('#manual-item')?.addEventListener('submit', event => { event.preventDefault(); const f = event.currentTarget, data = new FormData(f); let quantity = null, text = ''; try { quantity = C.parseQuantity(data.get('quantity')); } catch (e) { text = String(data.get('quantity')).slice(0, 120); } const name = String(data.get('name')).trim(); if (!name) return; const items = shopping(); if (items.length >= 1000) { toast('Your list is full. Clear some items first.'); return; } items.push({ id: Date.now() + '-' + Math.random(), name, quantity, amount_text: text, unit: String(data.get('unit')).trim(), note: '', sources: ['Manual item'], checked: false }); store.set('shopping', items); f.reset(); renderShopping(); });
+    $('#clear-shopping')?.addEventListener('click', () => { if (confirm('Clear your shopping list?')) { store.set('shopping'); renderShopping(); } });
     $('#copy-list')?.addEventListener('click', () => copyText(shopping().map(i => (i.checked ? '[x] ' : '[ ] ') + (i.quantity === null ? (i.amount_text || '') : C.formatQuantity(i.quantity)) + ' ' + (i.unit || '') + ' ' + i.name + (i.note ? ' (' + i.note + ')' : '') + (i.sources?.length ? ' — ' + i.sources.join(', ') : '')).join('\n')));
     const data = $('#recipe-data');
     if (data) {
@@ -64,6 +65,14 @@
         $('#reset-progress').addEventListener('click', () => { if (confirm('Reset this recipe’s checklist, completed steps, and timers?')) resetProgress(); });
         $('#reset-outdated').addEventListener('click', resetProgress);
         $('#keep-progress').addEventListener('click', () => { progress.checks = staleProgress.checks || {}; outdated = false; $('#outdated-progress').classList.add('hidden'); save(); syncChecks(); buildCookingIngredients(); toast('Checklist kept. Steps and timers restarted for the new recipe version.'); });
+        $('#timer-start').addEventListener('click', () => { enableAudio(); const seconds = Number(recipe.steps[progress.step]?.timer_seconds) || 0; progress.timers[progress.step] = { target: Date.now() + seconds * 1000, paused: false, remaining: seconds * 1000, notified: false }; save(); tick(); });
+        $('#timer-pause').addEventListener('click', () => { enableAudio(); const t = progress.timers[progress.step]; if (!t) return; progress.timers[progress.step] = t.paused ? C.timerResume(t) : C.timerPause(t); save(); tick(); });
+        $('#timer-cancel').addEventListener('click', () => { delete progress.timers[progress.step]; save(); tick(); });
+        function tick() {
+            let dirty = false;
+            Object.entries(progress.timers).forEach(([key, t]) => { if (!t.paused && C.timerRemaining(t) <= 0 && !t.notified) { t.notified = true; dirty = true; toast('Timer finished for step ' + (Number(key) + 1) + '.'); beep(); } });
+            if (dirty) save(); const t = progress.timers[progress.step], remaining = t ? C.timerRemaining(t) : (Number(recipe.steps[progress.step]?.timer_seconds) || 0) * 1000, s = Math.ceil(remaining / 1000); $('#timer-display').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); $('#timer-pause').textContent = t?.paused ? 'Resume' : 'Pause'; $('#timer-pause').disabled = !t || remaining <= 0; $('#timer-cancel').disabled = !t; $('#timer-start').textContent = t ? 'Restart timer' : 'Start timer'; $('#timer-status').textContent = t ? (remaining <= 0 ? 'Time’s up!' : t.paused ? 'Timer paused.' : 'Timer running.') : ''; $('#timer-panel').classList.toggle('timer-complete', !!t && remaining <= 0);
+        }
         setInterval(tick, 500); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
         updateQuantities(); syncChecks(); showStep();
     }
