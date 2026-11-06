@@ -11,10 +11,10 @@
         if (!Number.isFinite(n) || n < 0 || n > 99999999) throw Error('Quantity is outside the supported range.'); return n;
     }
     function formatQuantity(n) {
-        if (n === null || n === undefined) return ''; n = Number(n); if (!Number.isFinite(n)) return '';
+        if (n === null || n === '' || n === undefined) return ''; n = Number(n); if (!Number.isFinite(n)) return '';
         let whole = Math.floor(n), f = n - whole;
-        for (const d of [2, 3, 4, 8]) { const a = Math.round(f * d); if (a > 0 && a < d && Math.abs(f - a / d) < 0.01) return (whole ? whole + ' ' : '') + a + '/' + d; }
-        return String(Math.round(n * 100) / 100);
+        for (const d of [2, 3, 4, 8]) { const a = Math.round(f * d); if (a > 0 && a < d && Math.abs(f - a / d) < 0.0001) return (whole ? whole + ' ' : '') + a + '/' + d; }
+        return String(Math.round(n * 1000) / 1000);
     }
     function timerPause(timer, now = Date.now()) { return { ...timer, remaining: timerRemaining(timer, now), paused: true }; }
     function timerResume(timer, now = Date.now()) { return { ...timer, target: now + Number(timer.remaining), paused: false }; }
