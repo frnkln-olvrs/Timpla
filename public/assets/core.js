@@ -10,7 +10,13 @@
         else throw Error('Use a quantity like 1.5, 1/2, or 1 1/2.');
         if (!Number.isFinite(n) || n < 0 || n > 99999999) throw Error('Quantity is outside the supported range.'); return n;
     }
+    function formatQuantity(n) {
+        if (n === null || n === undefined) return ''; n = Number(n); if (!Number.isFinite(n)) return '';
+        let whole = Math.floor(n), f = n - whole;
+        for (const d of [2, 3, 4, 8]) { const a = Math.round(f * d); if (a > 0 && a < d && Math.abs(f - a / d) < 0.01) return (whole ? whole + ' ' : '') + a + '/' + d; }
+        return String(Math.round(n * 100) / 100);
+    }
     function timerPause(timer, now = Date.now()) { return { ...timer, remaining: timerRemaining(timer, now), paused: true }; }
     function timerResume(timer, now = Date.now()) { return { ...timer, target: now + Number(timer.remaining), paused: false }; }
-    return { parseQuantity, timerPause, timerResume };
+    return { parseQuantity, formatQuantity, timerPause, timerResume };
 });
