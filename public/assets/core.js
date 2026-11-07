@@ -16,7 +16,12 @@
         for (const d of [2, 3, 4, 8]) { const a = Math.round(f * d); if (a > 0 && a < d && Math.abs(f - a / d) < 0.0001) return (whole ? whole + ' ' : '') + a + '/' + d; }
         return String(Math.round(n * 1000) / 1000);
     }
+    function scale(quantity, servings) {
+        if (quantity === null || quantity === '' || quantity === undefined) return null;
+        if (!Number.isFinite(Number(servings)) || Number(servings) <= 0) throw Error('Choose a positive serving count.');
+        return Number(quantity) * Number(servings) / Number(original);
+    }
     function timerPause(timer, now = Date.now()) { return { ...timer, remaining: timerRemaining(timer, now), paused: true }; }
     function timerResume(timer, now = Date.now()) { return { ...timer, target: now + Number(timer.remaining), paused: false }; }
-    return { parseQuantity, formatQuantity, timerPause, timerResume };
+    return { parseQuantity, formatQuantity, scale, timerPause, timerResume };
 });
