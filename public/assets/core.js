@@ -21,6 +21,7 @@
         if (!Number.isFinite(Number(servings)) || Number(servings) <= 0 || !Number.isFinite(Number(original)) || Number(original) <= 0) throw Error('Choose a positive serving count.');
         return Number(quantity) * Number(servings) / Number(original);
     }
+    const normalize = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
     function timerPause(timer, now = Date.now()) { return { ...timer, remaining: timerRemaining(timer, now), paused: true }; }
     function timerResume(timer, now = Date.now()) { return { ...timer, target: now + Number(timer.remaining), paused: false }; }
     return { parseQuantity, formatQuantity, scale, timerPause, timerResume };
