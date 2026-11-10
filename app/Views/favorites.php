@@ -1,4 +1,3 @@
-
 <section class="container section">
     <p class="eyebrow">YOUR LITTLE COLLECTION</p>
 
@@ -16,7 +15,7 @@
     <noscript>
         <p>
             Enable JavaScript to use browser-local favorites. You can still
-            <a href="">browse recipes</a>.
+            <a href="<?= e(url('recipes')) ?>">browse recipes</a>.
         </p>
     </noscript>
 </section>
