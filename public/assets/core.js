@@ -1,3 +1,4 @@
+/* Pure calculation functions shared by the browser and Node tests. */
 (function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(); else root.TimplaCore = factory(); })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
     function parseQuantity(raw) {
@@ -22,7 +23,14 @@
         return Number(quantity) * Number(servings) / Number(original);
     }
     const normalize = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    function canonical(item) {
+        const unit = normalize(item.unit), n = item.quantity === null || item.quantity === '' ? null : Number(item.quantity);
+        const units = { g: ['g', 1], gram: ['g', 1], grams: ['g', 1], kg: ['g', 1000], kilogram: ['g', 1000], kilograms: ['g', 1000], ml: ['ml', 1], milliliter: ['ml', 1], milliliters: ['ml', 1], millilitre: ['ml', 1], millilitres: ['ml', 1], l: ['ml', 1000], liter: ['ml', 1000], liters: ['ml', 1000], litre: ['ml', 1000], litres: ['ml', 1000] };
+        const mapping = units[unit] || [unit, 1];
+        return { ...item, unit: mapping[0], quantity: n === null ? null : n * mapping[1], sources: [...(item.sources || [])] };
+    }
+    function timerRemaining(timer, now = Date.now()) { if (!timer) return 0; return Math.max(0, timer.paused ? Number(timer.remaining) : Number(timer.target) - now); }
     function timerPause(timer, now = Date.now()) { return { ...timer, remaining: timerRemaining(timer, now), paused: true }; }
     function timerResume(timer, now = Date.now()) { return { ...timer, target: now + Number(timer.remaining), paused: false }; }
-    return { parseQuantity, formatQuantity, scale, timerPause, timerResume };
+    return { parseQuantity, formatQuantity, scale, timerRemaining, timerPause, timerResume };
 });
