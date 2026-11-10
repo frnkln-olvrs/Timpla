@@ -1,79 +1,54 @@
 <section class="container section">
+    <?php require ROOT . '/app/Views/owner-nav.php'; ?>
+
     <p class="eyebrow">KEEP IT ORGANIZED</p>
+    <h1>Categories & tags.</h1>
+
+    <?php if ($error): ?>
+        <p class="notice error"><?= e($error) ?></p>
+    <?php endif; ?>
 
     <div class="form-grid">
+        <?php foreach (['category' => $categories, 'tag' => $tags] as $kind => $items): ?>
+            <section class="panel">
+                <h2><?= $kind === 'tag' ? 'Tags' : 'Categories' ?></h2>
 
-        <section class="panel">
-            <h2>Categories</h2>
+                <form method="post" class="button-row">
+                    <?= csrf_field() ?>
 
-            <form method="post" class="button-row">
-                <input type="hidden" name="kind" value="category">
+                    <input type="hidden" name="kind" value="<?= $kind ?>">
 
-                <label class="field">
-                    <span>New category</span>
-                    <input type="text" name="name" required maxlength="100">
-                </label>
+                    <?php field('New ' . $kind, 'name', '', 'text', 'required maxlength="100"'); ?>
 
-                <button class="button">Add</button>
-            </form>
+                    <button class="button">Add</button>
+                </form>
 
-            <div class="stack">
-                <div class="taxonomy-row">
-                    <form class="button-row" method="post">
-                        <input type="hidden" name="kind" value="category">
-                        <input type="hidden" name="id" value="1">
+                <div class="stack">
+                    <?php foreach ($items as $item): ?>
+                        <div class="taxonomy-row">
+                            <form class="button-row" method="post">
+                                <?= csrf_field() ?>
 
-                        <label class="field">
-                            <span>Name</span>
-                            <input type="text" name="name" value="Category Name" required maxlength="100">
-                        </label>
+                                <input type="hidden" name="kind" value="<?= $kind ?>">
+                                <input type="hidden" name="id" value="<?= $item['id'] ?>">
 
-                        <button class="button secondary">Rename</button>
-                    </form>
+                                <?php field('Name', 'name', $item['name'], 'text', 'required maxlength="100"'); ?>
 
-                    <form method="post" data-confirm="Remove this category? Recipes will be kept.">
-                        <input type="hidden" name="kind" value="category">
-                        <input type="hidden" name="id" value="1">
+                                <button class="button secondary">Rename</button>
+                            </form>
 
-                        <button class="text-button danger" name="action" value="delete">Delete</button>
-                    </form>
+                            <form method="post" data-confirm="Remove this <?= $kind ?>? Recipes will be kept.">
+                                <?= csrf_field() ?>
+
+                                <input type="hidden" name="kind" value="<?= $kind ?>">
+                                <input type="hidden" name="id" value="<?= $item['id'] ?>">
+
+                                <button class="text-button danger" name="action" value="delete">Delete</button>
+                            </form>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
-
-            </div>
-        </section>
-
-        <section class="panel">
-            <h2>Tags</h2>
-
-            <form method="post" class="button-row">
-                <input type="hidden" name="kind" value="tag">
-
-                <label class="field">
-                    <span>New tag</span>
-                    <input type="text" name="name" required maxlength="100">
-                </label>
-
-                <button class="button">Add</button>
-            </form>
-
-            <div class="stack">
-
-                <div class="taxonomy-row">
-                    <form class="button-row" method="post">
-                        <input type="hidden" name="kind" value="tag">
-                        <input type="hidden" name="id" value="1">
-
-                        <label class="field">
-                            <span>Name</span>
-                            <input type="text" name="name" value="Tag Name" required maxlength="100">
-                        </label>
-
-                        <button class="button secondary">Rename</button>
-                    </form>
-                </div>
-
-            </div>
-        </section>
-
+            </section>
+        <?php endforeach; ?>
     </div>
 </section>
