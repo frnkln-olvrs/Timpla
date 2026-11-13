@@ -5,4 +5,6 @@
     function checkbox(label, key, checked) { const wrap = el('label', 'check-label'), input = el('input'); input.type = 'checkbox'; input.dataset.field = key; input.checked = !!checked; wrap.append(input, document.createTextNode(label)); return wrap; }
     function button(label, fn, className = 'button secondary') { const b = el('button', className, label); b.type = 'button'; b.addEventListener('click', () => { fn(); dirty = true; }); return b; }
     function values(root) { const obj = {}; root.querySelectorAll('[data-field]').forEach(input => { obj[input.dataset.field] = input.type === 'checkbox' ? input.checked : input.value; }); return obj; }
+    function serialize() { return { groups: [...groups.children].map(g => ({ name: g.querySelector('[data-field="name"]').value, items: [...g.querySelector('.ingredient-rows').children].map(values) })), steps: [...steps.children].map(s => ({ ...values(s), image_id: Number(s.dataset.imageId) || null, upload_key: s.dataset.uploadKey })) }; }
+    function updateTime() { document.querySelector('#total-time').textContent = ['prep_minutes', 'cook_minutes', 'rest_minutes'].reduce((sum, k) => sum + (Number(form.elements[k].value) || 0), 0); }
 })();
