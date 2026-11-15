@@ -29,8 +29,17 @@
         const mapping = units[unit] || [unit, 1];
         return { ...item, unit: mapping[0], quantity: n === null ? null : n * mapping[1], sources: [...(item.sources || [])] };
     }
+    function mergeShopping(existing, incoming) {
+        const list = existing.map(i => ({ ...i, sources: [...(i.sources || [])] }));
+        for (const raw of incoming) {
+            const next = canonical(raw);
+            const found = next.quantity !== null && !next.amount_text ? list.find(i => { const c = canonical(i); return c.quantity !== null && !c.amount_text && normalize(c.name) === normalize(next.name) && c.unit === next.unit && normalize(c.note) === normalize(next.note); }) : null;
+            if (found) { const c = canonical(found); found.unit = c.unit; found.quantity = c.quantity + next.quantity; found.sources = [...new Set([...(found.sources || []), ...next.sources])]; found.checked = false; }
+            else list.push({ ...next, checked: false });
+        } return list;
+    }
     function timerRemaining(timer, now = Date.now()) { if (!timer) return 0; return Math.max(0, timer.paused ? Number(timer.remaining) : Number(timer.target) - now); }
     function timerPause(timer, now = Date.now()) { return { ...timer, remaining: timerRemaining(timer, now), paused: true }; }
     function timerResume(timer, now = Date.now()) { return { ...timer, target: now + Number(timer.remaining), paused: false }; }
-    return { parseQuantity, formatQuantity, scale, timerRemaining, timerPause, timerResume };
+    return { parseQuantity, formatQuantity, scale, mergeShopping, timerRemaining, timerPause, timerResume };
 });
