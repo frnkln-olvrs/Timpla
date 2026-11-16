@@ -14,7 +14,7 @@ $tagNames = Timpla\DB::all('SELECT t.name FROM tags t JOIN recipe_tags rt ON t.i
         </div>
     <?php endif; ?>
 
-    <a class="breadcrumb no-print" href="recipes">The cookbook / All recipes</a>
+    <a class="breadcrumb no-print" href="<?= e(url('recipes')) ?>">The cookbook / <?= e($r['category'] ?: 'All recipes') ?></a>
 
     <div class="recipe-heading">
         <div>
@@ -85,6 +85,7 @@ $tagNames = Timpla\DB::all('SELECT t.name FROM tags t JOIN recipe_tags rt ON t.i
         <aside class="ingredients-panel">
             <div class="section-heading">
                 <h2>Ingredients</h2>
+                <?= icon('servings') ?>
             </div>
 
             <div class="serving-control">
@@ -93,7 +94,13 @@ $tagNames = Timpla\DB::all('SELECT t.name FROM tags t JOIN recipe_tags rt ON t.i
                     <span class="muted"><?= e($r['serving_label']) ?></span>
                 </label>
 
-                <input type="number" id="servings" min="0.001" max="9999999" step="any" value="<?= e((float)$r['servings'] > 0 ? (float)$r['servings'] : 1) ?>">
+                <input
+                    type="number"
+                    id="servings"
+                    min="0.001"
+                    max="9999999"
+                    step="any"
+                    value="<?= e((float)$r['servings'] > 0 ? (float)$r['servings'] : 1) ?>">
 
                 <button class="text-button no-print" id="reset-servings">Use original servings</button>
             </div>
@@ -148,7 +155,11 @@ $tagNames = Timpla\DB::all('SELECT t.name FROM tags t JOIN recipe_tags rt ON t.i
                             <p><?= nl2br(e($step['body'])) ?></p>
 
                             <?php if ($step['image_id']): ?>
-                                <img class="step-photo" src="<?= e(image_url((int)$step['image_id'], 480)) ?>" alt="<?= e($step['image_alt']) ?>" loading="lazy">
+                                <img
+                                    class="step-photo"
+                                    src="<?= e(image_url((int)$step['image_id'], 480)) ?>"
+                                    alt="<?= e($step['image_alt']) ?>"
+                                    loading="lazy">
                             <?php endif; ?>
 
                             <?php if ($step['timer_seconds']): ?>
