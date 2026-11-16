@@ -265,3 +265,31 @@ $tagNames = Timpla\DB::all('SELECT t.name FROM tags t JOIN recipe_tags rt ON t.i
 </dialog>
 
 <div id="recipe-data" hidden data-json="<?= e(json_data($r)) ?>"></div>
+
+<?php
+if (!$private):
+    $ingredients = [];
+    foreach ($r['groups'] as $g)
+        foreach ($g['items'] as $i)
+            $ingredients[] = trim(($i['quantity'] !== null ? Quantity::format((float)$i['quantity']) : $i['amount_text']) . ' ' . $i['unit'] . ' ' . $i['name'] . ($i['note'] ? ', ' . $i['note'] : ''));
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Recipe',
+        'name' => $r['title'],
+        'description' => $r['description'],
+        'image' => image_url($r['cover_image_id'] ? (int)$r['cover_image_id'] : null),
+        'recipeYield' => [(string)(float)$r['servings'] . ' ' . $r['serving_label']],
+        'totalTime' => 'PT' . total_time($r) . 'M',
+        'recipeCategory' => $r['category'] ?: '',
+        'recipeIngredient' => $ingredients,
+        'recipeInstructions' => array_map(fn($s) => [
+            '@type' => 'HowToStep',
+            'name' => $s['title'],
+            'text' => $s['body']
+        ], $r['steps'])
+    ];
+?>
+    <script type="application/ld+json">
+        <?= json_data($schema) ?>
+    </script>
+<?php endif; ?>
