@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace Timpla\Services;
 final class Quantity {
     public static function parse(mixed $raw): ?float {
