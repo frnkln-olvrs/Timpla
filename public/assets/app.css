@@ -1805,7 +1805,7 @@ summary {
 
 @media(max-width:800px) {
     .site-header {
-        height: 80px;
+        height: 85px;
         position: relative;
         flex-wrap: wrap;
         gap: 12px
@@ -1838,7 +1838,7 @@ summary {
         padding: 22px;
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 0 0 10px 10px;
+        border-radius: 0 0 12px 12px;
         box-shadow: var(--shadow)
     }
 
@@ -1850,6 +1850,15 @@ summary {
 
     #navigation a {
         padding: 8px
+    }
+
+    .hero {
+        gap: 28px;
+        padding-block: 40px
+    }
+
+    .hero h1 {
+        font-size: 3.5rem
     }
 
     .hero-visual>img {
@@ -1905,7 +1914,7 @@ summary {
     }
 
     .detail-cover {
-        height: 375px
+        height: 350px
     }
 
     .time-grid>div {
@@ -1946,11 +1955,15 @@ summary {
     }
 
     .stats-grid {
-        gap: 13px
+        gap: 12px
     }
 
     .stats-grid .panel {
         padding: 20px
+    }
+
+    .section-heading {
+        flex-wrap: wrap
     }
 
     .guest-strip {
