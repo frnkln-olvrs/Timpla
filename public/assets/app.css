@@ -1745,3 +1745,215 @@ summary {
 .skip:focus {
     top: 15px
 }
+
+@media(max-width:1050px) {
+
+    .container,
+    .site-header {
+        width: calc(100% - 48px)
+    }
+
+    .site-header {
+        gap: 20px
+    }
+
+    #navigation {
+        gap: 15px
+    }
+
+    .header-tools {
+        gap: 12px
+    }
+
+    .hero {
+        gap: 35px
+    }
+
+    .hero-visual>img {
+        height: 460px
+    }
+
+    .recipe-grid {
+        gap: 20px
+    }
+
+    .card-content {
+        padding: 20px
+    }
+
+    .recipe-body {
+        grid-template-columns: 300px 1fr;
+        gap: 35px
+    }
+
+    .recipe-heading {
+        grid-template-columns: 1fr 200px
+    }
+
+    .login-layout {
+        gap: 40px
+    }
+
+    .form-grid {
+        gap: 16px
+    }
+
+    .recipe-actions .button {
+        padding-inline: 12px
+    }
+}
+
+@media(max-width:800px) {
+    .site-header {
+        height: 80px;
+        position: relative;
+        flex-wrap: wrap;
+        gap: 12px
+    }
+
+    .wordmark {
+        font-size: 2.3rem
+    }
+
+    .menu-toggle {
+        display: flex;
+        margin-left: auto
+    }
+
+    .header-tools {
+        font-size: .75rem
+    }
+
+    .header-tools select {
+        max-width: 80px
+    }
+
+    #navigation {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 84px;
+        z-index: 30;
+        padding: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0 0 10px 10px;
+        box-shadow: var(--shadow)
+    }
+
+    #navigation.open {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch
+    }
+
+    #navigation a {
+        padding: 8px
+    }
+
+    .hero-visual>img {
+        height: 420px
+    }
+
+    .hero-caption {
+        left: -15px;
+        padding: 20px
+    }
+
+    .hero-caption strong {
+        font-size: 1.4rem
+    }
+
+    .hero-copy .button-row {
+        gap: 10px
+    }
+
+    .hero-copy .button {
+        padding: 10px 14px
+    }
+
+    .recipe-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .section {
+        padding-block: 45px
+    }
+
+    .site-footer {
+        padding: 35px 24px;
+        flex-wrap: wrap
+    }
+
+    .recipe-body {
+        grid-template-columns: 1fr;
+        gap: 40px
+    }
+
+    .ingredients-panel {
+        padding: 28px
+    }
+
+    .recipe-heading {
+        grid-template-columns: 1fr
+    }
+
+    .recipe-actions {
+        flex-direction: row;
+        flex-wrap: wrap
+    }
+
+    .detail-cover {
+        height: 375px
+    }
+
+    .time-grid>div {
+        padding: 8px
+    }
+
+    .time-grid strong {
+        font-size: .95rem
+    }
+
+    .login-layout {
+        grid-template-columns: 1fr;
+        max-width: 600px
+    }
+
+    .login-layout .panel {
+        margin-top: 15px
+    }
+
+    .about-band {
+        gap: 35px
+    }
+
+    .editor-page .panel {
+        padding: 25px
+    }
+
+    .ingredient-fields {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .form-grid.times {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    .stats-grid {
+        gap: 13px
+    }
+
+    .stats-grid .panel {
+        padding: 20px
+    }
+
+    .guest-strip {
+        padding-inline: 24px
+    }
+}
