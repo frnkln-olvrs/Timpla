@@ -279,6 +279,8 @@ if (!$private):
         'description' => $r['description'],
         'image' => image_url($r['cover_image_id'] ? (int)$r['cover_image_id'] : null),
         'recipeYield' => [(string)(float)$r['servings'] . ' ' . $r['serving_label']],
+        'prepTime' => 'PT' . (int)$r['prep_minutes'] . 'M',
+        'cookTime' => 'PT' . (int)$r['cook_minutes'] . 'M',
         'totalTime' => 'PT' . total_time($r) . 'M',
         'recipeCategory' => $r['category'] ?: '',
         'recipeIngredient' => $ingredients,
