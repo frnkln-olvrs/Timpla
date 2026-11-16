@@ -388,7 +388,7 @@ video {
     width: 1px;
     height: 1px;
     padding: 0;
-    margin: -0.5px;
+    margin: -1px;
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
@@ -467,7 +467,7 @@ h1,
 h2,
 h3 {
     font-family: Georgia, Times New Roman, serif;
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1.14
 }
 
@@ -518,8 +518,11 @@ input,
 select,
 textarea {
     min-width: 0;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    padding: .55rem .8rem;
+    padding: .65rem .8rem;
     max-width: 100%
 }
 
@@ -556,6 +559,8 @@ textarea {
 
 a:focus-visible,
 button:focus-visible,
+input:focus-visible,
+select:focus-visible,
 summary:focus-visible,
 textarea:focus-visible {
     outline: 3px solid var(--accent);
@@ -955,7 +960,7 @@ img {
 }
 
 .category-card {
-    padding: 25px 15px;
+    padding: 25px 20px;
     border: 1px solid var(--border);
     border-radius: 10px
 }
@@ -967,9 +972,11 @@ img {
 
 .category-card span {
     font-size: .8rem;
+    color: var(--muted)
 }
 
 .about-band {
+    border-top: 1px solid var(--border);
     padding: 55px 0 70px;
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -986,6 +993,8 @@ img {
     gap: 30px;
     justify-content: space-between;
     align-items: flex-start;
+    border-top: 1px solid var(--border);
+    background: var(--soft)
 }
 
 .site-footer .wordmark {
@@ -1009,6 +1018,10 @@ img {
 }
 
 .filter-panel {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
     padding: 25px;
     background: var(--soft);
     border-radius: 14px;
@@ -1018,7 +1031,10 @@ img {
 .field {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
+    margin-bottom: 18px;
+    flex: 1;
+    min-width: 130px;
     font-size: .875rem
 }
 
@@ -1027,6 +1043,7 @@ img {
 }
 
 .field input,
+.field select,
 .field textarea {
     width: 100%
 }
@@ -1081,7 +1098,7 @@ img {
     padding: 18px 24px;
     margin-block: 20px;
     background: var(--soft);
-    border-left: 4px solid var(--green);
+    border-left: 4px solid var(--accent);
     border-radius: 5px;
     font-size: .875rem
 }
@@ -1099,6 +1116,19 @@ img {
     padding-left: 20px
 }
 
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    max-width: min(420px, calc(100vw - 48px));
+    padding: 18px 24px;
+    border-radius: 10px;
+    background: var(--green);
+    color: var(--bg);
+    box-shadow: 0 8px 30px #0003;
+    z-index: 100;
+    font-size: .875rem
+}
 
 .prose {
     max-width: 780px;
@@ -1106,6 +1136,10 @@ img {
     font-size: 1.1rem
 }
 
+.about-page {
+    min-height: 65vh;
+    max-width: 920px
+}
 
 .about-page h1 {
     margin-bottom: 35px
@@ -1117,7 +1151,7 @@ img {
 
 .login-layout {
     display: grid;
-    grid-template-columns: 1fr .5fr;
+    grid-template-columns: 1.2fr 1fr;
     align-items: center;
     gap: 90px;
     min-height: 70vh
@@ -1259,7 +1293,7 @@ img {
 }
 
 .ingredient-group-title {
-    font: 550 1rem/1.5 Arial, sans-serif;
+    font: 600 1rem/1.5 Arial, sans-serif;
     margin-top: 28px
 }
 
@@ -1301,6 +1335,9 @@ img {
 }
 
 .steps>li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 18px;
     padding: 18px 0 28px;
     border-bottom: 1px solid var(--border);
     margin-bottom: 24px
@@ -1313,6 +1350,7 @@ img {
     place-items: center;
     background: var(--soft);
     border-radius: 50%;
+    font: 1.15rem Georgia, serif
 }
 
 .steps h3 {
@@ -1355,6 +1393,9 @@ img {
     display: flex;
     flex-wrap: wrap;
     gap: 25px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 40px;
     font-size: .875rem
 }
 
@@ -1410,6 +1451,7 @@ th {
 .table-recipe img {
     height: 58px;
     width: 70px;
+    -o-object-fit: cover;
     object-fit: cover;
     border-radius: 7px
 }
@@ -1472,6 +1514,10 @@ th {
     position: sticky;
     bottom: 0;
     padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 -8px 30px #0001;
+    border-radius: 12px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -1493,7 +1539,8 @@ th {
     min-width: 0
 }
 
-.ingredient-group-editor legend {
+.ingredient-group-editor legend,
+.step-editor-row legend {
     padding: 0 8px;
     font-size: .8rem;
     font-weight: 600;
@@ -1532,6 +1579,7 @@ th {
     padding-top: 20px;
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
     align-items: center
 }
 
@@ -1551,6 +1599,14 @@ th {
     max-width: 980px
 }
 
+.manual-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 30px 0
+}
+
 .manual-form .field {
     margin: 0;
     min-width: 100px
@@ -1566,6 +1622,7 @@ th {
     align-items: center;
     gap: 20px;
     padding: 22px 0;
+    border-bottom: 1px solid var(--border)
 }
 
 .shopping-info {
@@ -1597,6 +1654,9 @@ th {
 }
 
 dialog {
+    width: min(760px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow: auto;
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 36px;
@@ -1612,9 +1672,12 @@ dialog::backdrop {
 
 .cooking-top {
     display: flex;
+    justify-content: space-between;
     gap: 20px;
     align-items: start;
     border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 25px
 }
 
 .cooking-top h2 {
@@ -1629,8 +1692,9 @@ dialog::backdrop {
 
 .timer-panel {
     padding: 20px;
-    border-radius: 15px;
-    margin: 25px 0
+    background: var(--soft);
+    border-radius: 12px;
+    margin: 24px 0
 }
 
 .timer-panel output {
