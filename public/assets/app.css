@@ -1970,3 +1970,434 @@ summary {
         padding-inline: 24px
     }
 }
+
+@media(max-width:560px) {
+
+    .container,
+    .site-header {
+        width: calc(100% - 36px)
+    }
+
+    .header-tools {
+        gap: 10px
+    }
+
+    .header-tools select {
+        max-width: 70px;
+        font-size: .7rem
+    }
+
+    .owner-link {
+        font-size: .7rem
+    }
+
+    .site-header .wordmark {
+        font-size: 2rem
+    }
+
+    .site-header .menu-toggle {
+        width: 36px;
+        height: 36px
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding-block: 35px;
+        gap: 35px
+    }
+
+    .hero h1 {
+        font-size: 4rem
+    }
+
+    .hero-visual {
+        margin-left: 18px
+    }
+
+    .hero-visual>img {
+        height: 360px;
+        border-radius: 120px 120px 15px 15px
+    }
+
+    .hero-caption {
+        left: -18px
+    }
+
+    .recipe-grid {
+        grid-template-columns: 1fr
+    }
+
+    .section-heading {
+        align-items: start;
+        gap: 16px
+    }
+
+    .about-band {
+        grid-template-columns: 1fr;
+        gap: 20px
+    }
+
+    .filter-panel {
+        padding: 18px;
+        gap: 14px
+    }
+
+    .filter-panel .field {
+        min-width: 120px
+    }
+
+    .filter-panel .search-field {
+        min-width: 100%;
+        width: 100%
+    }
+
+    .filter-panel .button-row {
+        justify-content: space-between
+    }
+
+    .empty {
+        padding: 30px 20px
+    }
+
+    .guest-strip span {
+        display: block;
+        margin: 0
+    }
+
+    .card-photo {
+        aspect-ratio: 1.5
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .category-card {
+        padding: 20px 14px
+    }
+
+    .site-footer {
+        gap: 25px
+    }
+
+    .recipe-heading {
+        gap: 20px
+    }
+
+    .recipe-actions .button {
+        flex: 1 1 43%;
+        font-size: .75rem
+    }
+
+    .detail-cover {
+        height: 260px
+    }
+
+    .time-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px
+    }
+
+    .time-grid>div {
+        border: 0;
+        padding: 0
+    }
+
+    .recipe-heading h1 {
+        font-size: 2.75rem
+    }
+
+    .ingredients-panel {
+        padding: 24px
+    }
+
+    .instructions-panel .section-heading {
+        align-items: center
+    }
+
+    .instructions-panel h2 {
+        font-size: 2rem
+    }
+
+    .steps>li {
+        grid-template-columns: 32px 1fr;
+        gap: 12px
+    }
+
+    .step-number {
+        width: 30px;
+        height: 30px
+    }
+
+    .stats-grid .panel {
+        padding: 15px
+    }
+
+    .stats-grid strong {
+        font-size: 2rem
+    }
+
+    .stats-grid span {
+        font-size: .75rem;
+        line-height: 1.4;
+        display: block
+    }
+
+    .owner-nav {
+        gap: 18px;
+        font-size: .8rem
+    }
+
+    .editor-page .panel {
+        padding: 20px
+    }
+
+    .ingredient-group-editor,
+    .step-editor-row {
+        padding: 14px
+    }
+
+    .form-grid.times,
+    .ingredient-fields {
+        grid-template-columns: 1fr
+    }
+
+    .editor-save {
+        position: static;
+        padding: 18px
+    }
+
+    .editor-save .button-row {
+        width: 100%
+    }
+
+    .editor-save .button {
+        flex: 1;
+        min-width: 100px
+    }
+
+    .manual-form {
+        padding: 20px
+    }
+
+    .shopping-row {
+        gap: 12px;
+        flex-wrap: wrap
+    }
+
+    .shopping-info {
+        flex-basis: calc(100% - 50px)
+    }
+
+    .shopping-amount {
+        margin-left: 32px;
+        flex-basis: 140px
+    }
+
+    .shopping-row>.text-button {
+        margin-left: auto
+    }
+
+    .panel {
+        padding: 24px
+    }
+
+    dialog {
+        padding: 22px
+    }
+
+    .cooking-text {
+        font-size: 1.2rem
+    }
+
+    .cooking-top h2 {
+        font-size: 1.5rem
+    }
+
+    .toast {
+        bottom: 15px;
+        right: 15px;
+        max-width: calc(100% - 30px)
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto
+    }
+
+    *,
+    :after,
+    :before {
+        transition: none !important;
+        animation: none !important
+    }
+}
+
+@media print {
+
+    body,
+    html {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 11pt
+    }
+
+    .favorite,
+    .guest-strip,
+    .no-print,
+    .notice,
+    .serving-control,
+    .shopping-amount,
+    .site-footer,
+    .site-header,
+    .skip,
+    .toast,
+    dialog {
+        display: none !important
+    }
+
+    .container {
+        width: 100%;
+        max-width: none
+    }
+
+    .section {
+        padding: 0
+    }
+
+    .recipe-heading {
+        display: block;
+        margin-bottom: 12pt
+    }
+
+    h1 {
+        font-size: 25pt
+    }
+
+    h2 {
+        font-size: 18pt
+    }
+
+    h3 {
+        font-size: 14pt
+    }
+
+    .recipe-heading .lead {
+        font-size: 11pt
+    }
+
+    .detail-cover {
+        height: 130px;
+        width: 200px;
+        border-radius: 0
+    }
+
+    .time-grid {
+        margin: 12pt 0;
+        padding: 8pt 0;
+        display: flex;
+        gap: 20pt
+    }
+
+    .time-grid div {
+        padding: 0;
+        border: 0
+    }
+
+    .time-grid strong {
+        font-size: 10pt
+    }
+
+    .recipe-body {
+        display: block
+    }
+
+    .ingredients-panel {
+        padding: 0;
+        background: none
+    }
+
+    .recipe-story {
+        margin: 12pt 0
+    }
+
+    .ingredients-panel>.small {
+        font-size: 9pt
+    }
+
+    .ingredient-list li {
+        padding: 3pt 0;
+        border: 0
+    }
+
+    .ingredient-list label {
+        font-size: 11pt
+    }
+
+    .ingredient-list input:checked+span {
+        text-decoration: none;
+        opacity: 1
+    }
+
+    .ingredient-group-title {
+        margin: 12pt 0 4pt
+    }
+
+    .ingredient-list input {
+        display: none
+    }
+
+    .steps>li {
+        -moz-column-break-inside: avoid;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding: 6pt 0;
+        margin-bottom: 10pt
+    }
+
+    .step-photo {
+        max-height: 120px
+    }
+
+    .recipe-note {
+        padding: 8pt 0;
+        background: none;
+        -moz-column-break-inside: avoid;
+        break-inside: avoid
+    }
+
+    .print-only,
+    .print-servings {
+        display: block !important
+    }
+
+    .print-servings {
+        margin-top: 8pt
+    }
+
+    .shopping-row {
+        -moz-column-break-inside: avoid;
+        break-inside: avoid
+    }
+
+    .shopping-row input[type=checkbox] {
+        display: block
+    }
+
+    .sample-label {
+        font-size: 9pt
+    }
+
+    .recipe-card {
+        display: none
+    }
+
+    a {
+        color: #000 !important
+    }
+
+    * {
+        box-shadow: none !important
+    }
+}
