@@ -1,43 +1,85 @@
-<article class="container section recipe-detail" data-recipe-id="1">
-    <div class="notice">
-        Owner preview • This draft is not publicly accessible.
-        <a href="owner/recipes/1/edit">Return to editor</a>
-    </div>
+<?php
+
+use Timpla\Services\Quantity;
+
+$r = $recipe;
+$tagNames = Timpla\DB::all('SELECT t.name FROM tags t JOIN recipe_tags rt ON t.id=rt.tag_id WHERE rt.recipe_id=?', [$r['id']]);
+?>
+
+<article class="container section recipe-detail" data-recipe-id="<?= (int)$r['id'] ?>">
+    <?php if ($r['status'] === 'draft'): ?>
+        <div class="notice">
+            Owner preview • This draft is not publicly accessible.
+            <a href="<?= e(url('owner/recipes/' . $r['id'] . '/edit')) ?>">Return to editor</a>
+        </div>
+    <?php endif; ?>
 
     <a class="breadcrumb no-print" href="recipes">The cookbook / All recipes</a>
 
     <div class="recipe-heading">
         <div>
-            <p class="eyebrow">FROM THE KITCHEN</p>
-            <h1>Recipe Title</h1>
-            <p class="lead">Recipe description goes here.</p>
-            <p class="sample-label">Sample recipe • pending owner review. This is not a tested original recipe by Franklin.</p>
+            <p class="eyebrow"><?= e($r['category'] ?: 'FROM THE KITCHEN') ?></p>
+            <h1><?= e($r['title'] ?: 'Untitled draft') ?></h1>
+            <p class="lead"><?= e($r['description']) ?></p>
+
+            <?php if ($r['is_sample']): ?>
+                <p class="sample-label">Sample recipe • pending owner review. This is not a tested original recipe by Franklin.</p>
+            <?php endif; ?>
+
             <div class="tags">
-                <span class="pill">Recipe tag</span>
+                <?php foreach ($tagNames as $t): ?>
+                    <span class="pill"><?= e($t['name']) ?></span>
+                <?php endforeach; ?>
             </div>
         </div>
 
         <div class="recipe-actions no-print">
             <a class="button" href="#recipe-body">Jump to Recipe</a>
-            <button class="button secondary" data-favorite="1" aria-pressed="false">Save to Favorites</button>
-            <button class="button secondary" id="share-recipe">Share Recipe</button>
-            <button class="button secondary" data-print>Print Recipe</button>
+
+            <button class="button secondary" data-favorite="<?= (int)$r['id'] ?>" aria-pressed="false">
+                <?= icon('heart') ?>Save to Favorites
+            </button>
+
+            <button class="button secondary" id="share-recipe">
+                <?= icon('share') ?>Share Recipe
+            </button>
+
+            <button class="button secondary" data-print>
+                <?= icon('print') ?>Print Recipe
+            </button>
         </div>
     </div>
 
-    <img class="detail-cover" src="assets/images/recipe-placeholder.jpg" alt="Recipe cover image" style="object-position:50% 50%">
+    <img
+        class="detail-cover"
+        src="<?= e(image_url($r['cover_image_id'] ? (int)$r['cover_image_id'] : null)) ?>"
+        alt="<?= e($r['cover_alt'] ?: $r['title']) ?>"
+        style="object-position:<?= (int)$r['focal_x'] ?>% <?= (int)$r['focal_y'] ?>%">
 
     <div class="time-grid">
-        <div><span>Prep</span><strong>0 min</strong></div>
-        <div><span>Cook</span><strong>0 min</strong></div>
-        <div><span>Rest</span><strong>0 min</strong></div>
-        <div><span>Total time</span><strong>0 min</strong></div>
-        <div><span>Difficulty</span><strong>Easy</strong></div>
+        <?php foreach (['prep_minutes' => 'Prep', 'cook_minutes' => 'Cook', 'rest_minutes' => 'Rest'] as $k => $label): ?>
+            <div>
+                <span><?= $label ?></span>
+                <strong><?= (int)$r[$k] ?> min</strong>
+            </div>
+        <?php endforeach; ?>
+
+        <div>
+            <span>Total time</span>
+            <strong><?= total_time($r) ?> min</strong>
+        </div>
+
+        <div>
+            <span>Difficulty</span>
+            <strong><?= e($r['difficulty']) ?></strong>
+        </div>
     </div>
 
-    <div class="recipe-story prose">
-        <p>Recipe story goes here.</p>
-    </div>
+    <?php if ($r['story']): ?>
+        <div class="recipe-story prose">
+            <p><?= nl2br(e($r['story'])) ?></p>
+        </div>
+    <?php endif; ?>
 
     <div id="recipe-body" class="recipe-body">
         <aside class="ingredients-panel">
@@ -48,29 +90,43 @@
             <div class="serving-control">
                 <label for="servings">
                     Servings
-                    <span class="muted">servings</span>
+                    <span class="muted"><?= e($r['serving_label']) ?></span>
                 </label>
-                <input type="number" id="servings" min="0.001" max="9999999" step="any" value="1">
+
+                <input type="number" id="servings" min="0.001" max="9999999" step="any" value="<?= e((float)$r['servings'] > 0 ? (float)$r['servings'] : 1) ?>">
+
                 <button class="text-button no-print" id="reset-servings">Use original servings</button>
             </div>
 
-            <p class="print-servings">For <strong id="servings-label">1</strong> servings</p>
+            <p class="print-servings">
+                For <strong id="servings-label"><?= e((float)$r['servings']) ?></strong> <?= e($r['serving_label']) ?>
+            </p>
 
-            <h3 class="ingredient-group-title">Ingredient Group</h3>
-            <ul class="ingredient-list">
-                <li>
-                    <label>
-                        <input type="checkbox" data-ingredient-check="0-0">
-                        <span>
-                            <strong data-quantity="1">1</strong> unit Ingredient name
-                            <small>Ingredient note</small>
-                        </span>
-                    </label>
-                </li>
-            </ul>
+            <?php foreach ($r['groups'] as $gi => $g): ?>
+                <h3 class="ingredient-group-title"><?= e($g['name']) ?></h3>
+
+                <ul class="ingredient-list">
+                    <?php foreach ($g['items'] as $ii => $i): ?>
+                        <li>
+                            <label>
+                                <input type="checkbox" data-ingredient-check="<?= $gi . '-' . $ii ?>">
+                                <span>
+                                    <strong data-quantity="<?= e($i['quantity'] ?? '') ?>"><?= e($i['quantity'] !== null ? Quantity::format((float)$i['quantity']) : $i['amount_text']) ?></strong> <?= e($i['unit']) ?> <?= e($i['name']) ?>
+                                    <?php if ($i['note']): ?>
+                                        <small><?= e($i['note']) ?></small>
+                                    <?php endif; ?>
+                                </span>
+                            </label>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endforeach; ?>
 
             <p class="small muted">Quantities scale exactly, including whole items such as eggs; adjust practically as needed. Cooking times stay unchanged. Larger batches may need different timing.</p>
-            <button class="button full no-print" id="add-shopping">Add to Shopping List</button>
+
+            <button class="button full no-print" id="add-shopping">
+                <?= icon('bag') ?>Add to Shopping List
+            </button>
         </aside>
 
         <section class="instructions-panel">
@@ -80,48 +136,77 @@
             </div>
 
             <ol class="steps">
-                <li>
-                    <span class="step-number">1</span>
-                    <div>
-                        <h3>Step title</h3>
-                        <p>Step instructions go here.</p>
-                        <img class="step-photo" src="assets/images/step-placeholder.jpg" alt="Cooking step image" loading="lazy">
-                        <p class="small muted">Suggested timer: 0 min</p>
-                    </div>
-                </li>
+                <?php foreach ($r['steps'] as $si => $step): ?>
+                    <li>
+                        <span class="step-number"><?= $si + 1 ?></span>
+
+                        <div>
+                            <?php if ($step['title']): ?>
+                                <h3><?= e($step['title']) ?></h3>
+                            <?php endif; ?>
+
+                            <p><?= nl2br(e($step['body'])) ?></p>
+
+                            <?php if ($step['image_id']): ?>
+                                <img class="step-photo" src="<?= e(image_url((int)$step['image_id'], 480)) ?>" alt="<?= e($step['image_alt']) ?>" loading="lazy">
+                            <?php endif; ?>
+
+                            <?php if ($step['timer_seconds']): ?>
+                                <p class="small muted">
+                                    <?= icon('clock') ?> Suggested timer: <?= e(Quantity::format((float)$step['timer_seconds'] / 60)) ?> min
+                                </p>
+                            <?php endif; ?>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
             </ol>
 
-            <div class="recipe-note">
-                <h3>Cook’s notes</h3>
-                <p>Cooking tips go here.</p>
-            </div>
-            <div class="recipe-note">
-                <h3>Make it your own</h3>
-                <p>Substitutions go here.</p>
-            </div>
-            <div class="recipe-note">
-                <h3>Storage &amp; reheating</h3>
-                <p>Storage notes go here.</p>
-            </div>
-            <p class="small">Source / inspiration: <a href="#" rel="noopener noreferrer">Source name</a></p>
+            <?php foreach (['tips' => 'Cook’s notes', 'substitutions' => 'Make it your own', 'storage_notes' => 'Storage & reheating'] as $key => $heading): if ($r[$key]): ?>
+                    <div class="recipe-note">
+                        <h3><?= $heading ?></h3>
+                        <p><?= nl2br(e($r[$key])) ?></p>
+                    </div>
+            <?php endif;
+            endforeach; ?>
+
+            <?php if ($r['source_name'] || $r['source_url']): ?>
+                <p class="small">
+                    Source / inspiration:
+                    <?php if ($r['source_url']): ?>
+                        <a href="<?= e($r['source_url']) ?>" rel="noopener noreferrer"><?= e($r['source_name'] ?: $r['source_url']) ?></a>
+                    <?php else: ?>
+                        <?= e($r['source_name']) ?>
+                    <?php endif; ?>
+                </p>
+            <?php endif; ?>
         </section>
     </div>
 
-    <p class="print-only">Recipe URL: recipes/recipe-slug<br>Created by Franklin Oliveros</p>
+    <p class="print-only">
+        Recipe URL: <?= e(url('recipes/' . $r['slug'])) ?>
+        <br>
+        Created by Franklin Oliveros
+    </p>
 </article>
 
-<section class="container section no-print">
-    <p class="eyebrow">KEEP COOKING</p>
-    <h2>You might also like</h2>
-    <div class="recipe-grid">
-        <!-- Related recipe cards go here. -->
-    </div>
-</section>
+<?php if ($related): ?>
+    <section class="container section no-print">
+        <p class="eyebrow">KEEP COOKING</p>
+        <h2>You might also like</h2>
+
+        <div class="recipe-grid">
+            <?php foreach ($related as $card) require ROOT . '/app/Views/card.php'; ?>
+        </div>
+    </section>
+<?php endif; ?>
 
 <dialog id="cooking-dialog" aria-labelledby="cooking-title">
     <div class="cooking-top">
-        <h2 id="cooking-title">Recipe Title</h2>
-        <button id="close-cooking" class="icon-button" aria-label="Close cooking mode">Close</button>
+        <h2 id="cooking-title"><?= e($r['title']) ?></h2>
+
+        <button id="close-cooking" class="icon-button" aria-label="Close cooking mode">
+            <?= icon('close') ?>
+        </button>
     </div>
 
     <div id="outdated-progress" class="notice hidden">
@@ -142,11 +227,13 @@
 
     <div id="timer-panel" class="timer-panel">
         <output id="timer-display" aria-live="off">00:00</output>
+
         <div class="button-row">
             <button id="timer-start" class="button">Start timer</button>
             <button id="timer-pause" class="button secondary">Pause</button>
             <button id="timer-cancel" class="text-button">Cancel</button>
         </div>
+
         <p id="timer-status" role="status"></p>
     </div>
 
@@ -165,3 +252,5 @@
         <p class="small muted">Progress stays in this browser. Timer alerts may not fire while the page is closed or suspended.</p>
     </div>
 </dialog>
+
+<div id="recipe-data" hidden data-json="<?= e(json_data($r)) ?>"></div>
