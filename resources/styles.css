@@ -259,3 +259,71 @@ img {
     color: var(--ink);
     flex: none
 }
+
+.full {
+    width: 100%
+}
+
+.hidden,
+[hidden] {
+    display: none !important
+}
+
+.site-header {
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 26px;
+    width: 1360px;
+    margin: auto;
+    border-bottom: 1px solid var(--border)
+}
+
+.wordmark {
+    font-family: Georgia, serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: -.08em;
+    line-height: 1
+}
+
+#navigation {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    font-size: .875rem
+}
+
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: .875rem
+}
+
+.header-tools select {
+    font-size: .75rem;
+    padding: 8px;
+    max-width: 90px;
+    background: transparent
+}
+
+.owner-link {
+    font-weight: 600
+}
+
+.menu-toggle {
+    display: none
+}
+
+.guest-strip {
+    background: var(--soft);
+    padding: 8px 48px;
+    font-size: .875rem
+}
+
+.guest-strip span {
+    margin-left: 20px
+}
+
