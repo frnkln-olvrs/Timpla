@@ -25,3 +25,50 @@
     --soft: #253a2e;
     --shadow: none
 }
+
+* {
+    box-sizing: border-box
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 30px
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px Arial, Helvetica, sans-serif
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0 0 1rem
+}
+
+h1,
+h2,
+h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    line-height: 1.14
+}
+
+h1 {
+    font-size: clamp(2.6rem, 4.3vw, 4.6rem);
+}
+
+h2 {
+    font-size: clamp(2rem, 2.6vw, 2.8rem);
+}
+
+h3 {
+    font-size: 1.5em
+}
+
+h4 {
+    font-size: 1rem
+}
