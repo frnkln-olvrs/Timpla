@@ -947,3 +947,46 @@ img {
     color: var(--muted)
 }
 
+.table-wrap {
+    overflow: auto
+}
+
+table {
+    border-collapse: collapse;
+    min-width: 850px;
+    width: 100%;
+    font-size: .875rem
+}
+
+td,
+th {
+    text-align: left;
+    padding: 18px 14px;
+    border-bottom: 1px solid var(--border)
+}
+
+th {
+    font-size: .75rem;
+    color: var(--muted);
+    font-weight: 600
+}
+
+.table-recipe {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-width: 200px
+}
+
+.table-recipe img {
+    height: 58px;
+    width: 70px;
+    border-radius: 7px
+}
+
+.table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center
+}
