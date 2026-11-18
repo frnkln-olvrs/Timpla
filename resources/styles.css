@@ -691,3 +691,20 @@ img {
     list-style: disc;
     padding-left: 20px
 }
+
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    max-width: 420px;
+    padding: 18px 24px;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px #0003;
+    z-index: 100;
+    font-size: .875rem
+}
+
+.prose {
+    max-width: 780px;
+    font-size: 1.1rem
+}
