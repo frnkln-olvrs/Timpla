@@ -867,3 +867,41 @@ img {
 .ingredients-panel>.small {
     margin: 25px
 }
+
+
+.steps {
+    list-style: none;
+    padding: 0
+}
+
+.steps>li {
+    display: grid;
+    gap: 18px;
+    padding: 18px ;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px
+}
+
+.step-number {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    border-radius: 75px
+}
+
+.steps h3 {
+    font-size: 1.5rem
+}
+
+.steps p {
+    white-space: normal
+}
+
+.step-photo {
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 20px 0
+}
