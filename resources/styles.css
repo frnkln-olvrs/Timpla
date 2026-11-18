@@ -1225,3 +1225,16 @@ dialog::backdrop {
 .cooking-bottom p {
     margin-top: 12px
 }
+
+.skip {
+    position: fixed;
+    left: 15px;
+    top: -100px;
+    z-index: 100;
+    background: var(--surface);
+    padding: 15px
+}
+
+.skip:focus {
+    top: 15px
+}
