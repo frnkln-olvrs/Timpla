@@ -531,3 +531,24 @@ img {
     color: var(--muted);
     margin-top: 12px
 }
+
+.category-band {
+    background: var(--soft);
+    padding: 45px 0
+}
+
+.category-grid {
+    display: grid;
+    gap: 15px
+}
+
+.category-card {
+    padding: 25px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px
+}
+
+.category-card h3 {
+    font-size: 45px;
+    margin-bottom: 8px
+}
