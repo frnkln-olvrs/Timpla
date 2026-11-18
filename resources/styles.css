@@ -1057,3 +1057,103 @@ th {
     font-weight: 600;
     color: var(--muted)
 }
+
+.ingredient-row {
+    border-bottom: 1px solid var(--border);
+    padding: 15px 0;
+    margin-bottom: 20px
+}
+
+.ingredient-fields {
+    display: grid;
+    gap: 10px
+}
+
+.ingredient-fields .field {
+    min-width: 0
+}
+
+.row-controls {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 16px
+}
+
+.row-controls .text-button {
+    font-size: .75rem
+}
+
+.taxonomy-row {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center
+}
+
+.taxonomy-row .button-row {
+    flex: 1
+}
+
+.taxonomy-row .field {
+    min-width: 120px
+}
+
+.narrow {
+    max-width: 900px
+}
+
+.shopping-page {
+    max-width: 980px
+}
+
+.manual-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 30px 0
+}
+
+.manual-form .field {
+    margin: 0;
+    min-width: 100px
+}
+
+.manual-form .field:first-child {
+    flex: 2;
+    min-width: 150px
+}
+
+.shopping-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 0;
+    border-bottom: 1px var(--border)
+}
+
+.shopping-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column
+}
+
+.shopping-amount {
+    flex: 0 130px;
+    min-width: 0;
+    margin: 0;
+    flex-direction: row;
+    align-items: center
+}
+
+.shopping-amount input {
+    width: 80px
+}
+
+.shopping-row.completed .shopping-info {
+    text-decoration: line-through;
+    opacity: .6
+}
