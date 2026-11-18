@@ -552,3 +552,35 @@ img {
     font-size: 45px;
     margin-bottom: 8px
 }
+
+.category-card span {
+    font-size: .8rem;
+    color: var(--muted)
+}
+
+.about-band {
+    border-top: 1px solid var(--border);
+    padding: 55px 0 70px;
+    display: grid;
+    gap: 70px
+}
+
+.about-band p {
+    max-width: 530px
+}
+
+.site-footer {
+    padding: 45px;
+    display: flex;
+    gap: 30px;
+    justify-content: space-between;
+    align-items: flex-start;
+    border: 1px solid var(--border);
+    background: var(--soft)
+}
+
+.site-footer .wordmark {
+    display: block;
+    margin-bottom: 16px;
+    font-size: 2.3rem
+}
