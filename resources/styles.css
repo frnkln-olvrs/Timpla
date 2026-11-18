@@ -218,3 +218,44 @@ img {
     text-align: center;
     line-height: 1.4px
 }
+
+.button:hover {
+    opacity: .88;
+    color: var(--bg)
+}
+
+.button.secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--border)
+}
+
+.text-button {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid;
+    padding: 8px 0;
+    color: var(--ink);
+    font-size: .875rem;
+}
+
+.text-button:hover {
+    color: var(--accent)
+}
+
+.button-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px
+}
+
+.icon-button {
+    width: 45px;
+    height: 45px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 50%;
+    color: var(--ink);
+    flex: none
+}
