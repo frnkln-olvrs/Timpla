@@ -255,9 +255,8 @@ img {
     height: 45px;
     border: 1px solid var(--border);
     background: var(--surface);
-    border-radius: 50%;
+    border-radius: 50px;
     color: var(--ink);
-    flex: none
 }
 
 .full {
@@ -303,7 +302,7 @@ img {
 }
 
 .header-tools select {
-    font-size: .75rem;
+    font-size: 50px;
     padding: 8px;
     max-width: 90px;
     background: transparent
@@ -327,3 +326,82 @@ img {
     margin-left: 20px
 }
 
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 25px
+}
+
+.recipe-card {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow)
+}
+
+.card-photo {
+    position: relative;
+    aspect-ratio: 1.4;
+    overflow: hidden
+}
+
+.card-photo>a {
+    display: block;
+    height: 100%
+}
+
+.card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s
+}
+
+.recipe-card:hover .card-photo img {
+    transform: scale(1.025)
+}
+
+.favorite {
+    position: absolute;
+    right: 16px;
+    top: 16px
+}
+
+.favorite.saved .icon {
+    fill: currentColor
+}
+
+.card-content {
+    padding: 25px
+}
+
+.card-content .eyebrow {
+    display: block;
+    font-size: .7rem;
+    margin-bottom: 10px
+}
+
+.card-content h3 {
+    font-size: 1.65rem
+}
+
+.clamp {
+    overflow: hidden;
+    font-size: .875rem
+}
+
+.card-meta {
+    display: flex;
+    gap: 22px;
+    font-size: .8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 20px
+}
+
+.card-meta span {
+    display: flex;
+    gap: 7px;
+    align-items: center
+}
