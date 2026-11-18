@@ -905,3 +905,45 @@ img {
     border-radius: 12px;
     margin: 20px 0
 }
+
+.recipe-note {
+    background: var(--soft);
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 25px
+}
+
+.recipe-note h3 {
+    font-size: 1.5rem
+}
+
+.recipe-note p {
+    margin-bottom: 0
+}
+
+.owner-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 40px
+}
+
+.stats-grid {
+    display: grid;
+    gap: 24px;
+    margin: 35px 0
+}
+
+.stats-grid strong {
+    font: 2.8rem Georgia, serif;
+    display: block;
+    margin-bottom: 10px
+}
+
+.stats-grid span {
+    font-size: .875rem;
+    color: var(--muted)
+}
+
