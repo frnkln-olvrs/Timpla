@@ -598,3 +598,64 @@ img {
 .site-footer .text-button {
     font-size: .8em
 }
+
+.filter-panel {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 25px;
+    margin: 30px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+    flex: 1;
+    min-width: 130px;
+    font-size: .875rem
+}
+
+.field>span {
+    font-weight: 600
+}
+
+.field input,
+.field textarea,
+.field select {
+    width: 100%
+}
+
+.filter-panel .field {
+    margin-bottom: 0
+}
+
+.filter-panel .search-field {
+    min-width: 230px;
+    flex: 2
+}
+
+.filter-panel .button-row {
+    width: 100%
+}
+
+.results-count {
+    font-size: .875rem;
+    color: var(--muted);
+    margin-bottom: 24px
+}
+
+.pagination {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 40px
+}
+
+.panel {
+    padding-top: 32px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
