@@ -716,3 +716,18 @@ img {
 .about-page .button {
     margin-top: 20px
 }
+
+.login-layout {
+    display: grid;
+    align-items: center;
+    gap: 90px;
+    min-height: 70vh
+}
+
+.login-layout .small {
+    margin-top: 20px
+}
+
+.login-layout .lead {
+    margin: 30px
+}
