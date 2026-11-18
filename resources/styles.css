@@ -705,6 +705,14 @@ img {
 }
 
 .prose {
-    max-width: 780px;
-    font-size: 1.1rem
+    max-width: 780px
+}
+
+.about-page {
+    min-height: 60vh;
+    max-width: 920px
+}
+
+.about-page .button {
+    margin-top: 20px
 }
