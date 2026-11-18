@@ -731,3 +731,37 @@ img {
 .login-layout .lead {
     margin: 30px
 }
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 25px
+}
+
+.stack .field {
+    margin-bottom: 0
+}
+
+.stack .button {
+    align-self: flex-start
+}
+
+.breadcrumb {
+    font-size: .875rem;
+    display: inline-block;
+    margin-bottom: 30px;
+    color: var(--muted)
+}
+
+.recipe-heading {
+    display: grid;
+    gap: 45px;
+    align-items: center;
+    margin-bottom: 35px
+}
+
+.recipe-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+}
