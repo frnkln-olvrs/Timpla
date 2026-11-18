@@ -804,3 +804,30 @@ img {
 .time-grid strong {
     font-size: 1em
 }
+
+.recipe-story {
+    margin: 30px auto 60px
+}
+
+.recipe-body {
+    display: grid;
+    gap: 65px
+}
+
+.ingredients-panel {
+    border-radius: 15px;
+    padding: 28px;
+    align-self: start
+}
+
+.ingredients-panel h2 {
+    font-size: 2rem
+}
+
+.serving-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: .875rem
+}
