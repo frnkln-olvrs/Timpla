@@ -831,3 +831,39 @@ img {
     flex-wrap: wrap;
     font-size: .875rem
 }
+
+.ingredient-group-title {
+    font: 600 1rem/1.5 Arial, sans-serif;
+    margin-top: 28px
+}
+
+.ingredient-list {
+    list-style: none;
+    padding: 0
+}
+
+.ingredient-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border)
+}
+
+.ingredient-list label {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start
+}
+
+.ingredient-list small {
+    display: block;
+    font-size: .8rem;
+    color: var(--muted)
+}
+
+.ingredient-list input:checked+span {
+    text-decoration: line-through;
+    opacity: .55
+}
+
+.ingredients-panel>.small {
+    margin: 25px
+}
