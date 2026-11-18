@@ -584,3 +584,17 @@ img {
     margin-bottom: 16px;
     font-size: 2.3rem
 }
+
+.site-footer p {
+    margin-bottom: 8px;
+    font-size: .850em
+}
+
+.site-footer .small {
+    max-width: 450px;
+    font-size: .8em
+}
+
+.site-footer .text-button {
+    font-size: .8em
+}
