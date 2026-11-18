@@ -1157,3 +1157,71 @@ th {
     text-decoration: line-through;
     opacity: .6
 }
+
+dialog {
+    width: min(760px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 36px;
+    background: var(--surface);
+    color: var(--ink)
+}
+
+dialog::backdrop {
+    background: #10281fcc;
+    backdrop-filter: blur(5px)
+}
+
+.cooking-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: start;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin: 25px
+}
+
+.cooking-text {
+    font-size: 1.5rem;
+    line-height: 1.6;
+    white-space: pre-wrap
+}
+
+.timer-panel {
+    padding: 20px;
+    background: var(--soft);
+    border-radius: 12px;
+    margin: 24px 0
+}
+
+.timer-panel output {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 12px
+}
+
+.timer-panel p {
+    margin: 12px 0 0
+}
+
+.timer-complete {
+    outline: 3px solid var(--accent)
+}
+
+.cooking-navigation {
+    justify-content: space-between;
+    margin: 26px 0
+}
+
+.cooking-bottom {
+    margin-top: 25px;
+    border-top: 1px solid var(--border);
+    padding-top: 15px
+}
+
+.cooking-bottom p {
+    margin-top: 12px
+}
