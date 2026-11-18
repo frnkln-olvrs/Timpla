@@ -659,3 +659,35 @@ img {
     border: 1px solid var(--border);
     border-radius: 15px;
 }
+
+.empty {
+    padding: 40px;
+    text-align: center;
+    border: 1px var(--border);
+    border-radius: 16px;
+    margin-top: 20px
+}
+
+.empty .button-row {
+    justify-content: center
+}
+
+.notice {
+    padding: 18px 24px;
+    margin-block: 20px;
+    background: var(--soft);
+    border-radius: 5px;
+}
+
+.notice a {
+    text-decoration: underline
+}
+
+.error {
+    color: var(--accent)
+}
+
+.notice ul {
+    list-style: disc;
+    padding-left: 20px
+}
