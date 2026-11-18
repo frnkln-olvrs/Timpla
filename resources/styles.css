@@ -39,13 +39,14 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 16px Arial, Helvetica, sans-serif
+    font: 16px/1.65 Arial, Helvetica, sans-serif
 }
 
 h1,
 h2,
 h3,
-h4 {
+h4,
+p {
     margin: 0 0 1rem
 }
 
@@ -59,18 +60,20 @@ h3 {
 
 h1 {
     font-size: clamp(2.6rem, 4.3vw, 4.6rem);
+    letter-spacing: -.045em
 }
 
 h2 {
     font-size: clamp(2rem, 2.6vw, 2.8rem);
+    letter-spacing: -.035em
 }
 
 h3 {
-    font-size: 1.5em
+    font-size: 1.5rem
 }
 
 h4 {
-    font-size: 1rem
+    font-size: 1.1rem
 }
 
 em {
@@ -106,7 +109,7 @@ textarea {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: .65em .8em;
+    padding: .65rem .8rem;
     max-width: 100%
 }
 
@@ -119,6 +122,7 @@ button:disabled {
 input[type=checkbox] {
     width: 20px;
     height: 20px;
+    flex: none;
     accent-color: var(--green)
 }
 
@@ -187,6 +191,14 @@ img {
     margin-bottom: 15px
 }
 
+.muted {
+    color: var(--muted)
+}
+
+.small {
+    font-size: .875rem
+}
+
 .lead {
     font-size: 1.2rem;
     max-width: 650px
@@ -203,20 +215,21 @@ img {
 }
 
 .button {
-    min-height: 45px;
+    min-height: 46px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     background: var(--green);
     border: 1px solid var(--green);
     color: var(--bg);
     font-size: .875rem;
     font-weight: 600;
     border-radius: 8px;
-    padding: 10px 20px;
+    padding: 11px 20px;
     white-space: normal;
     text-align: center;
-    line-height: 1.4px
+    line-height: 1.4
 }
 
 .button:hover {
@@ -230,13 +243,18 @@ img {
     border-color: var(--border)
 }
 
+.button.secondary:hover {
+    border-color: var(--ink)
+}
+
 .text-button {
     background: none;
     border: 0;
-    border-bottom: 1px solid;
+    border-bottom: 1px solid currentColor;
     padding: 8px 0;
     color: var(--ink);
     font-size: .875rem;
+    line-height: 1.5
 }
 
 .text-button:hover {
@@ -247,16 +265,20 @@ img {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 15px
+    gap: 12px
 }
 
 .icon-button {
-    width: 45px;
-    height: 45px;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 1px solid var(--border);
     background: var(--surface);
-    border-radius: 50px;
+    border-radius: 50%;
     color: var(--ink);
+    flex: none
 }
 
 .full {
@@ -274,7 +296,7 @@ img {
     align-items: center;
     justify-content: space-between;
     gap: 26px;
-    width: 1360px;
+    width: min(1360px, calc(100% - 96px));
     margin: auto;
     border-bottom: 1px solid var(--border)
 }
@@ -285,6 +307,10 @@ img {
     font-weight: 700;
     letter-spacing: -.08em;
     line-height: 1
+}
+
+.brand-dot {
+    color: var(--accent)
 }
 
 #navigation {
@@ -302,7 +328,7 @@ img {
 }
 
 .header-tools select {
-    font-size: 50px;
+    font-size: .75rem;
     padding: 8px;
     max-width: 90px;
     background: transparent
@@ -323,6 +349,7 @@ img {
 }
 
 .guest-strip span {
+    color: var(--muted);
     margin-left: 20px
 }
 
@@ -380,16 +407,19 @@ img {
     width: 100%;
     height: 530px;
     object-fit: cover;
-    border-radius: 180px;
+    border-radius: 180px 180px 18px 18px;
     background: var(--soft)
 }
 
 .hero-caption {
+    position: absolute;
+    bottom: 25px;
+    left: -28px;
     background: var(--green);
     color: var(--bg);
     padding: 22px 30px;
     box-shadow: var(--shadow);
-    border-radius: 3px
+    border-radius: 3px 20px 3px 3px
 }
 
 .hero-caption span {
@@ -399,15 +429,20 @@ img {
     margin-bottom: 10px
 }
 
+.hero-caption strong {
+    font: italic 1.65rem/1.2 Georgia, serif
+}
+
 .recipe-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 25px
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px
 }
 
 .recipe-card {
     border-radius: 16px;
     overflow: hidden;
+    background: var(--surface);
     border: 1px solid var(--border);
     box-shadow: var(--shadow)
 }
@@ -440,6 +475,13 @@ img {
     top: 16px
 }
 
+.favorite.saved,
+.button.saved {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent)
+}
+
 .favorite.saved .icon {
     fill: currentColor
 }
@@ -459,6 +501,9 @@ img {
 }
 
 .clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
     font-size: .875rem
 }
@@ -477,4 +522,12 @@ img {
     display: flex;
     gap: 7px;
     align-items: center
+}
+
+.sample-label {
+    display: block;
+    font-size: .75rem;
+    line-height: 1.5;
+    color: var(--muted);
+    margin-top: 12px
 }
