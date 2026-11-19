@@ -1402,6 +1402,10 @@ summary {
         font-size: .75rem
     }
 
+    .header-tools select {
+        max-width: 80px
+    }
+
     #navigation {
         display: none;
         position: absolute;
@@ -1414,6 +1418,12 @@ summary {
         border: 1px solid var(--border);
         border-radius: 0 0 12px 12px;
         box-shadow: var(--shadow)
+    }
+
+    #navigation.open {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch
     }
 
     #navigation a {
@@ -1476,6 +1486,11 @@ summary {
         grid-template-columns: 1fr
     }
 
+    .recipe-actions {
+        flex-direction: row;
+        flex-wrap: wrap
+    }
+
     .detail-cover {
         height: 350px
     }
@@ -1535,10 +1550,21 @@ summary {
 }
 
 @media(max-width:560px) {
+    .container {
+        width: calc(100% - 36px)
+    }
+
+    .site-header {
+        width: calc(100% - 36px)
+    }
+
+    .header-tools {
+        gap: 10px
+    }
 
     .header-tools select {
         max-width: 70px;
-        font-size: .7em
+        font-size: .7rem
     }
 
     .owner-link {
@@ -1570,7 +1596,7 @@ summary {
 
     .hero-visual>img {
         height: 360px;
-        border-radius: 120px 15px
+        border-radius: 120px 120px 15px 15px
     }
 
     .hero-caption {
@@ -1609,6 +1635,10 @@ summary {
         justify-content: space-between
     }
 
+    .empty {
+        padding: 30px 20px
+    }
+
     .guest-strip span {
         display: block;
         margin: 0
@@ -1626,8 +1656,12 @@ summary {
         padding: 20px 14px
     }
 
+    .site-footer {
+        gap: 25px
+    }
+
     .recipe-heading {
-        gap: 15px
+        gap: 20px
     }
 
     .recipe-actions .button {
@@ -1698,7 +1732,8 @@ summary {
         padding: 20px
     }
 
-    .ingredient-group-editor {
+    .ingredient-group-editor,
+    .step-editor-row {
         padding: 14px
     }
 
@@ -1737,6 +1772,11 @@ summary {
         flex-basis: calc(100% - 50px)
     }
 
+    .shopping-amount {
+        margin-left: 32px;
+        flex-basis: 140px
+    }
+
     .shopping-row>.text-button {
         margin-left: auto
     }
@@ -1772,6 +1812,7 @@ summary {
     *,
     *:before,
     *:after {
+        transition: none !important;
         animation: none !important
     }
 }
@@ -1830,13 +1871,16 @@ summary {
     }
 
     .detail-cover {
-        height: 110px;
+        height: 130px;
         width: 200px;
+        border-radius: 0
     }
 
     .time-grid {
         margin: 12pt 0;
         padding: 8pt 0;
+        display: flex;
+        gap: 20pt
     }
 
     .time-grid div {
@@ -1904,6 +1948,11 @@ summary {
         break-inside: avoid
     }
 
+    .print-only,
+    .print-servings {
+        display: block !important
+    }
+
     .print-servings {
         margin-top: 8pt
     }
@@ -1917,7 +1966,7 @@ summary {
     }
 
     .sample-label {
-        font-size: 10pt
+        font-size: 9pt
     }
 
     .recipe-card {
