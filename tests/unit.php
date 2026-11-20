@@ -22,3 +22,15 @@ foreach (['-1', '1/0', 'NaN'] as $bad) {
         check(true, 'reject ' . $bad);
     }
 }
+check(Quantity::format(1.5) === '1 1/2', 'readable mixed number');
+check(Quantity::format(0.0) === '0', 'zero quantity');
+check(count(Recipes::publicationErrors(Recipes::blank())) === 5, 'incomplete drafts cannot publish');
+$r = Recipes::blank();
+$r['title'] = 'Demo';
+$r['description'] = 'Sample';
+$r['groups'][0]['items'][0]['name'] = 'Salt';
+$r['steps'][0]['body'] = 'Mix.';
+check(Recipes::publicationErrors($r) === [], 'complete recipe passes publication requirements');
+check(!csrf_valid('wrong'), 'CSRF rejects mismatch');
+check(!csrf_valid(null), 'CSRF rejects missing token');
+check(csrf_valid('abc'), 'CSRF accepts matching token');
