@@ -20,3 +20,15 @@ function verify(bool $ok, string $label): void
     $count++;
     echo "PASS $label\n";
 }
+try {
+    $_SESSION = [];
+    verify(!Auth::owner(), 'guest has no owner authorization');
+    $_SESSION['owner_id'] = PHP_INT_MAX;
+    echo "$count integration checks passed.\n";
+} finally {
+    foreach (array_reverse($created) as $id) DB::query('DELETE FROM recipes WHERE id=?', [$id]);
+    if ($image) {
+        $a = DB::one('SELECT * FROM image_assets WHERE id=?', [$image]);
+        DB::query('DELETE FROM image_assets WHERE id=?', [$image]);
+    }
+}
