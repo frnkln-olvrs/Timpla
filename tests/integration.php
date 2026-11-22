@@ -32,6 +32,14 @@ try {
     $r['groups'] = [['name' => 'First group', 'items' => [['name' => 'Garlic', 'quantity' => 1.5, 'unit' => 'cloves', 'note' => 'minced']]], ['name' => 'Second group', 'items' => [['name' => 'Salt', 'quantity' => null, 'unit' => '', 'note' => '', 'amount_text' => 'to taste']]]];
     $r['steps'] = [['title' => 'First', 'body' => 'Mix.', 'image_id' => null, 'image_alt' => '', 'timer_seconds' => 60], ['title' => 'Second', 'body' => 'Serve.', 'image_id' => null, 'image_alt' => '', 'timer_seconds' => 0]];
     $id = Recipes::save($r, null, 0);
+    $created[] = $id;
+    verify(Recipes::find($r['slug']) === null, 'draft detail is private');
+    verify(Recipes::catalog(['q' => $r['title']])['count'] === 0, 'draft excluded from public search');
+    verify(Recipes::publishedIds([$id]) === [], 'draft excluded from public IDs API');
+    $loaded = Recipes::find($id, true);
+    verify($loaded['groups'][0]['name'] === 'First group' && $loaded['groups'][1]['name'] === 'Second group', 'ingredient group order persists');
+    verify($loaded['steps'][0]['title'] === 'First' && $loaded['steps'][1]['title'] === 'Second', 'instruction order persists');
+    verify((float)$loaded['groups'][0]['items'][0]['quantity'] === 1.5, 'fractional ingredient persists');
     echo "$count integration checks passed.\n";
 } finally {
     foreach (array_reverse($created) as $id) DB::query('DELETE FROM recipes WHERE id=?', [$id]);
