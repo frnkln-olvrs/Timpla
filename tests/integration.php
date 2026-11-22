@@ -40,6 +40,11 @@ try {
     verify($loaded['groups'][0]['name'] === 'First group' && $loaded['groups'][1]['name'] === 'Second group', 'ingredient group order persists');
     verify($loaded['steps'][0]['title'] === 'First' && $loaded['steps'][1]['title'] === 'Second', 'instruction order persists');
     verify((float)$loaded['groups'][0]['items'][0]['quantity'] === 1.5, 'fractional ingredient persists');
+    $assetPath = ROOT . '/public/assets/placeholder.jpg';
+    $image = Images::import($assetPath, filesize($assetPath));
+    $loaded['cover_image_id'] = $image;
+    Recipes::save($loaded, $id, (int)$loaded['version']);
+    verify(!Images::accessible($image, false), 'image not for guests');
     echo "$count integration checks passed.\n";
 } finally {
     foreach (array_reverse($created) as $id) DB::query('DELETE FROM recipes WHERE id=?', [$id]);
