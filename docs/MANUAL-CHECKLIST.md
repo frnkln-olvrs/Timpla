@@ -1,3 +1,7 @@
+# Deployment acceptance checklist
+
+Run on the actual PHP/MySQL host. Actual automated results are listed in TEST-REPORT.md.
+
 ## Setup and security
 
 - [ ] Migration succeeds on MySQL 8; doctor checks pass.
@@ -32,6 +36,7 @@
 - [ ] Favorites survive reload and tolerate unpublished/deleted recipes.
 - [ ] Repeated serving changes do not drift or alter text amounts/cooking times.
 - [ ] Printing shows adjusted servings/ingredients, recipe URL and author credit.
+- [ ] Ingredient checks, steps and progress survive reload.
 - [ ] Recipe updates offer outdated-progress handling.
 - [ ] Timers pause/resume/cancel and recover across background tabs/reloads.
 - [ ] Sound requires interaction; check actual mobile browser behavior.

@@ -27,6 +27,18 @@ The SQLite adapter existed only in the build-time test workspace. It is not incl
 
 **HTTP checks:** anonymous browsing; denied owner dashboard/editor/settings/taxonomy routes; login CSRF; successful owner login; draft creation; guest draft 404; draft exclusion from search/API/sitemap; stored-text escaping; SVG rejection; valid cover upload and publishing; public detail/sitemap visibility; unauthorized delete; mutation CSRF rejection; unpublishing; logout; post-logout denial; Continue as Guest.
 
+## Not yet certified
+
+- Real MySQL 8 migration and integration run.
+- Actual Apache/XAMPP/shared-hosting configuration, HTTPS cookies and reverse-proxy behavior.
+- Visual layout at 375px, 768px and 1440px; 200% zoom; keyboard/screen-reader and contrast review.
+- Browser-level localStorage reload behavior, cooking dialog interactions, actual background-tab timing/audio, native sharing, clipboard fallback and print preview.
+- Full owner editor interaction with multi-file uploads and user-driven row reordering.
+- Real mobile Safari/Chrome compatibility.
+- Long-term backup/restore and maintenance cleanup under the target host's permissions.
+
+Responsive CSS, accessible controls, persistence and handlers are implemented. The entries above are verification gaps, not claims of completed browser testing. Run the supplied tests on your configured MySQL staging installation and complete MANUAL-CHECKLIST.md before launch.
+
 ## Content state
 
 Six editable recipe examples are included. They seed as drafts unless explicitly published with the development-demo flag. Food photographs are clearly labeled placeholders; replace them with licensed/original photography. No actual owner credentials, production database, runtime test adapter, test account, session files or logs are included in the ZIP.

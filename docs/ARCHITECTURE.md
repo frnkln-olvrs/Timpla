@@ -1,6 +1,6 @@
 # Architecture
 
-Requests enter public/index.php, which selects a controller. Controllers handle HTTP forms and responses, services enforce data rules, DB wraps prepared PDO queries, and views render escaped plain text.
+Requests enter public/index.php, which selects a controller. Controllers handle HTTP forms and responses, services enforce data rules, DB wraps prepared PDO queries, and views render escaped plain text. Vanilla JavaScript enhances public pages and ordered recipe editing.
 
 ## Folder map
 
@@ -38,5 +38,23 @@ Requests enter public/index.php, which selects a controller. Controllers handle 
 | instruction_steps | Ordered children with optional timer/image |
 | image_assets | Immutable image records shared by recipes, steps and homepage |
 | site_settings | Editable introduction/About and optional homepage image ID |
+
+Deleting recipes cascades through ingredient groups, ingredients, steps and tag links. Image foreign keys prevent deletion while recipe/step references remain. The homepage reference is checked explicitly during cleanup.
+
+Recipe saves lock the current row, check its expected version, update fields, and replace ordered children/tag links within one transaction. Failed saves roll back everything. Versions prevent silent two-tab overwrites and invalidate outdated cooking progress.
+
+Images are decoded before the recipe transaction to avoid holding database locks during image processing. A failed form may leave an unreferenced asset for later cleanup. Duplicates share immutable image records; replacements update only the edited recipe's reference.
+
+## Boundaries
+
+All owner paths require a valid owner session. Mutations/logout also require POST and CSRF. Public queries explicitly require published status. Draft guest URLs return 404; noindex supplements, but never replaces, access control.
+
+The media route checks current published-recipe/step/homepage references. It serves only re-encoded derivatives, never originals. User text is escaped; embedded JSON uses JSON_HEX encoding.
+
+Guests have no database accounts. A session flag displays the guest indicator; favorites, progress and shopping lists remain in localStorage with a timpla: prefix. Favorite IDs resolve through a published-only API.
+
+## Scope choices
+
+A single owner cookbook; no guest registration, invented nutrition/ratings/analytics, arbitrary HTML editor, runtime CDN, or client framework. Shopping merging stays conservative. PDF output uses browser printing.
 
 Created by Franklin Oliveros.
