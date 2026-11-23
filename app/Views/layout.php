@@ -113,7 +113,7 @@ $pageUrl = $canonical ?? url(ltrim(substr(parse_url($_SERVER['REQUEST_URI'], PHP
         </div>
 
         <div>
-            <p>Created by Franklin Oliveros</p>
+            <p>Created by <a href="https://webportfolio.franklinoliveros2003.workers.dev/" target="_blank" rel="noopener noreferrer" aria-label="Creator">Franklin Oliveros</a></p>
             <p class="muted small">Favorites and cooking progress stay in this browser and do not sync.</p>
             <button type="button" class="text-button" id="clear-local">Clear My Saved Data</button>
         </div>
