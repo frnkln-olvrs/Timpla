@@ -49,9 +49,10 @@ The password above is a placeholder. Choose your own. Schema privileges are need
 ```bash
 php bin/console.php doctor
 php bin/console.php migrate
+php bin/console.php users:migrate
 ```
 
-Migration is initial-schema setup, not an upgrade framework. It refuses an existing recipes table. If initial migration partially fails, inspect the log and recreate the dedicated empty database before rerunning.
+The initial schema includes the public users table. For an existing Timpla database created before public registration was added, run `php bin/console.php users:migrate` once. This adds only the users table and does not alter existing owner or recipe data. Migration is initial-schema setup, not an upgrade framework. It refuses an existing recipes table. If initial migration partially fails, inspect the log and recreate the dedicated empty database before rerunning.
 
 5. Create the owner with a password of 12–72 bytes. There is no default password or public setup endpoint.
 
@@ -141,6 +142,10 @@ php bin/console.php images:cleanup --maintenance-confirmed
 ```
 
 Cleanup removes only unreferenced database-tracked assets older than one day. Do not run while editing. A crash between file writing and asset insertion may leave disk-only orphans; reconcile these manually against image_assets with backups.
+
+## Public accounts
+
+Visitors can create a personal account at `/register` and sign in at `/user/login`. Owner sign-in remains separate at `/login`; public registration never grants owner access. User passwords are stored as password hashes. The account page currently confirms account details; favorites, shopping lists, and cooking progress remain browser-local and do not sync to accounts yet. Public email verification and password-reset email are not configured.
 
 ## Guest tools
 
