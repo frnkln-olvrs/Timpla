@@ -44,6 +44,12 @@ try {
     $image = Images::import($assetPath, filesize($assetPath));
     $loaded['cover_image_id'] = $image;
     Recipes::save($loaded, $id, (int)$loaded['version']);
+    verify(!Images::accessible($image, false), 'draft image is inaccessible to guests');
+    $loaded = Recipes::find($id, true);
+    $loaded['status'] = 'published';
+    Recipes::save($loaded, $id, (int)$loaded['version']);
+    verify(count(Recipes::publishedIds([$id])) === 1, 'published IDs API returns current recipe');
+    verify(Images::accessible($image, false), 'published image can be served');
     verify(!Images::accessible($image, false), 'image not for guests');    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
     foreach (["\xFF\xD8bad-data", "<?php echo 'not an image';"] as $bytes) {
         $tmp = tempnam(sys_get_temp_dir(), 'timpla-');
