@@ -5,6 +5,14 @@ CREATE TABLE owners (
  password_hash VARCHAR(255) NOT NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
+CREATE TABLE contributors (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ display_name VARCHAR(120) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ is_active BOOLEAN NOT NULL DEFAULT TRUE,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
 CREATE TABLE categories (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  name VARCHAR(100) NOT NULL UNIQUE,
@@ -47,12 +55,15 @@ CREATE TABLE recipes (
  status ENUM('draft','published') NOT NULL DEFAULT 'draft',
  featured BOOLEAN NOT NULL DEFAULT FALSE,
  is_sample BOOLEAN NOT NULL DEFAULT FALSE,
+ created_by BIGINT UNSIGNED NULL,
  version INT UNSIGNED NOT NULL DEFAULT 1,
  published_at DATETIME NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE SET NULL,
  FOREIGN KEY(cover_image_id) REFERENCES image_assets(id) ON DELETE RESTRICT,
+ FOREIGN KEY(created_by) REFERENCES contributors(id) ON DELETE SET NULL,
+ INDEX recipe_creator(created_by),
  INDEX public_date(status,published_at),
  INDEX public_category(status,category_id),
  INDEX updated_index(updated_at)
