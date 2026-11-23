@@ -44,7 +44,19 @@ try {
     $image = Images::import($assetPath, filesize($assetPath));
     $loaded['cover_image_id'] = $image;
     Recipes::save($loaded, $id, (int)$loaded['version']);
-    verify(!Images::accessible($image, false), 'image not for guests');
+    verify(!Images::accessible($image, false), 'image not for guests');    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
+    foreach (["\xFF\xD8bad-data", "<?php echo 'not an image';"] as $bytes) {
+        $tmp = tempnam(sys_get_temp_dir(), 'timpla-');
+        file_put_contents($tmp, $bytes);
+        try {
+            Images::validate($tmp, strlen($bytes));
+            verify(false, 'malformed image rejected');
+        } catch (InvalidArgumentException $e) {
+            verify(true, 'malformed image rejected');
+        } finally {
+            unlink($tmp);
+        }
+    }
     echo "$count integration checks passed.\n";
 } finally {
     foreach (array_reverse($created) as $id) DB::query('DELETE FROM recipes WHERE id=?', [$id]);
