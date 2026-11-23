@@ -1,6 +1,10 @@
 <?php
 
 declare(strict_types=1);
+/**
+ * Run ONLY against an isolated MySQL test database with the schema installed:
+ * TIMPLA_CONFIG=/absolute/path/test-config.php php tests/integration.php
+ */
 if (!getenv('TIMPLA_CONFIG')) {
     fwrite(STDERR, "Set TIMPLA_CONFIG to a dedicated test database configuration.\n");
     exit(1);
@@ -27,9 +31,10 @@ try {
     verify(!Auth::owner(), 'nonexistent owner ID is not authorized');
     $_SESSION = [];
     $r = Recipes::blank();
-    $r['title'] = 'Integration sample';
+    $r['title'] = 'Integration <script> sample';
+    $r['slug'] = 'test-' . bin2hex(random_bytes(6));
     $r['description'] = 'Private sample';
-    $r['groups'] = [['name' => 'First group', 'items' => [['name' => 'Garlic', 'quantity' => 1.5, 'unit' => 'cloves', 'note' => 'minced']]], ['name' => 'Second group', 'items' => [['name' => 'Salt', 'quantity' => null, 'unit' => '', 'note' => '', 'amount_text' => 'to taste']]]];
+    $r['groups'] = [['name' => 'First group', 'items' => [['name' => 'Garlic', 'quantity' => 1.5, 'unit' => 'cloves', 'note' => 'minced', 'amount_text' => '']]], ['name' => 'Second group', 'items' => [['name' => 'Salt', 'quantity' => null, 'unit' => '', 'note' => '', 'amount_text' => 'to taste']]]];
     $r['steps'] = [['title' => 'First', 'body' => 'Mix.', 'image_id' => null, 'image_alt' => '', 'timer_seconds' => 60], ['title' => 'Second', 'body' => 'Serve.', 'image_id' => null, 'image_alt' => '', 'timer_seconds' => 0]];
     $id = Recipes::save($r, null, 0);
     $created[] = $id;
@@ -48,19 +53,20 @@ try {
     $loaded = Recipes::find($id, true);
     $loaded['status'] = 'published';
     Recipes::save($loaded, $id, (int)$loaded['version']);
+    verify(Recipes::find($r['slug']) !== null, 'published detail is visible');
     verify(count(Recipes::publishedIds([$id])) === 1, 'published IDs API returns current recipe');
     verify(Images::accessible($image, false), 'published image can be served');
-    verify(!Images::accessible($image, false), 'image not for guests');
-    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
-    $after = Recipes::find($id, true);
-    verify($after['version'] === $before['version'] && count($after['groups']) === 2, 'failed save leaves recipe and children intact');
-    $after['status'] = 'draft';
-    Recipes::save($after, $id, (int)$after['version']);
-    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
     $copy = Recipes::duplicate($id);
     $created[] = $copy;
     verify(Recipes::find($copy) === null, 'duplicate is a private draft');
+    $loaded = Recipes::find($id, true);
     verify((int)Recipes::find($copy, true)['cover_image_id'] === $image, 'duplicate safely shares the image reference');
+    try {
+        Recipes::save($loaded, $id, 0);
+        verify(false, 'stale update rejected');
+    } catch (InvalidArgumentException $e) {
+        verify(true, 'stale update rejected');
+    }
     $before = Recipes::find($id, true);
     $bad = $before;
     $bad['tags'] = [PHP_INT_MAX];
@@ -70,8 +76,13 @@ try {
     } catch (PDOException $e) {
         verify(true, 'invalid tag rolls back');
     }
+    $after = Recipes::find($id, true);
+    verify($after['version'] === $before['version'] && count($after['groups']) === 2, 'failed save leaves recipe and children intact');
+    $after['status'] = 'draft';
+    Recipes::save($after, $id, (int)$after['version']);
+    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
     verify(Recipes::related(Recipes::find($copy, true)) === [] || !in_array($id, array_column(Recipes::related(Recipes::find($copy, true)), 'id')), 'unpublished recipe excluded from related results');
-    foreach (["\xFF\xD8bad-data", "<?php echo 'not an image';"] as $bytes) {
+    foreach (['<svg xmlns="http://www.w3.org/2000/svg"></svg>', "\xFF\xD8bad-data", "<?php echo 'not an image';"] as $bytes) {
         $tmp = tempnam(sys_get_temp_dir(), 'timpla-');
         file_put_contents($tmp, $bytes);
         try {
@@ -89,5 +100,6 @@ try {
     if ($image) {
         $a = DB::one('SELECT * FROM image_assets WHERE id=?', [$image]);
         DB::query('DELETE FROM image_assets WHERE id=?', [$image]);
+        if ($a) foreach (['originals/' . $a['filename'], 'images/' . $a['filename'] . '-480.jpg', 'images/' . $a['filename'] . '-1200.jpg'] as $path) if (is_file(ROOT . '/storage/' . $path)) unlink(ROOT . '/storage/' . $path);
     }
 }
