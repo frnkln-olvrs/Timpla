@@ -28,7 +28,7 @@ max_file_uploads = 30
 memory_limit = 256M
 ```
 
-App limits default to 8 MiB/image, 6000px/side, 20 million pixels, 30 groups, 250 ingredient rows and 100 steps.
+App limits default to 8 MiB/image, 6000px/side, 20 million pixels, 30 groups, 250 ingredient rows and 100 steps. Upload many step images over multiple saves if server upload-count limits are lower.
 
 ## Local setup
 
@@ -141,6 +141,18 @@ php bin/console.php images:cleanup --maintenance-confirmed
 ```
 
 Cleanup removes only unreferenced database-tracked assets older than one day. Do not run while editing. A crash between file writing and asset insertion may leave disk-only orphans; reconcile these manually against image_assets with backups.
+
+## Guest tools
+
+Favorites keep recipe IDs only, then load current published details from the server. Missing or unpublished recipes are omitted. Maximum: 100 favorites.
+
+Serving changes always scale original quantities, retain text amounts, and leave cooking times unchanged. Fractional whole items are not silently rounded. Printing uses the selected serving count.
+
+Cooking progress is stored by recipe ID and content version. Recipe edits offer a reset or retention of ingredient checks; steps and timers restart for the new version. Timers use end timestamps and support pause/resume/cancel. Closed or suspended pages may not alert; sound requires interaction.
+
+Shopping lists preserve selected serving amounts and source names. Matching ingredient names, units and preparation notes may merge. Grams/kilograms and milliliters/liters convert within their own categories. No cup/spoon/piece-to-weight assumptions are made; text amounts remain separate. Maximum: 1000 rows.
+
+Everything is browser-local and does not sync. **Clear My Saved Data** removes Timpla favorites, list, progress and theme preference. If storage is unavailable, browsing continues with temporary in-memory actions for the current page. Incognito data may disappear when closed.
 
 ## Frontend build
 
