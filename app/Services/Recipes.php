@@ -24,10 +24,11 @@ final class Recipes
         $r['tags'] = array_column(DB::all('SELECT t.* FROM tags t JOIN recipe_tags rt ON rt.tag_id=t.id WHERE rt.recipe_id=? ORDER BY t.name', [$r['id']]), 'id');
         return $r;
     }
-    public static function catalog(array $filters = [], bool $owner = false): array
+    public static function catalog(array $filters = [], bool $owner = false, ?int $createdBy = null): array
     {
         $where = [$owner ? '1=1' : "r.status='published'"];
         $args = [];
+        if ($createdBy !== null) { $where[] = 'r.created_by=?'; $args[] = $createdBy; }
         if (trim((string)($filters['q'] ?? '')) !== '') {
             $where[] = '(r.title LIKE ? OR EXISTS(SELECT 1 FROM ingredients i JOIN ingredient_groups g ON i.group_id=g.id WHERE g.recipe_id=r.id AND i.name LIKE ?))';
             $q = '%' . mb_substr(trim($filters['q']), 0, 160) . '%';
@@ -142,7 +143,7 @@ final class Recipes
         if (isset($p['remove_cover'])) $r['cover_image_id'] = null;
         return $r;
     }
-    public static function save(array $r, ?int $id, int $expectedVersion): int
+    public static function save(array $r, ?int $id, int $expectedVersion, ?int $createdBy = null): int
     {
         $pdo = DB::connection();
         $pdo->beginTransaction();
@@ -160,7 +161,7 @@ final class Recipes
                 DB::query('DELETE FROM instruction_steps WHERE recipe_id=?', [$id]);
                 DB::query('DELETE FROM recipe_tags WHERE recipe_id=?', [$id]);
             } else {
-                DB::query('INSERT INTO recipes (' . implode(',', $fields) . ',published_at) VALUES(' . implode(',', array_fill(0, count($fields), '?')) . ",IF(?='published',UTC_TIMESTAMP(),NULL))", [...$values, $r['status']]);
+                DB::query('INSERT INTO recipes (' . implode(',', $fields) . ',created_by,published_at) VALUES(' . implode(',', array_fill(0, count($fields) + 1, '?')) . ",IF(?='published',UTC_TIMESTAMP(),NULL))", [...$values, $createdBy, $r['status']]);
                 $id = DB::id();
             }
             foreach ($r['groups'] as $pos => $g) {
@@ -177,7 +178,7 @@ final class Recipes
             throw $e;
         }
     }
-    public static function duplicate(int $id): int
+    public static function duplicate(int $id, ?int $createdBy = null): int
     {
         $r = self::find($id, true);
         if (!$r) throw new \InvalidArgumentException('Recipe no longer exists.');
@@ -185,6 +186,6 @@ final class Recipes
         $r['slug'] = substr($r['slug'], 0, 160) . '-copy-' . bin2hex(random_bytes(4));
         $r['status'] = 'draft';
         $r['featured'] = 0;
-        return self::save($r, null, 0);
+        return self::save($r, null, 0, $createdBy);
     }
 }
