@@ -1,0 +1,6 @@
+/config/config.php
+/node_modules/
+/storage/*/*
+!/storage/*/.gitkeep
+/tests/.runtime/
+*.log

@@ -1,0 +1,1 @@
+{"name":"timpla","version":"1.0.0","private":true,"description":"Build-time assets only. Runtime is PHP and MySQL.","scripts":{"build":"tailwindcss -i resources/styles.css -o public/assets/app.css --minify","test":"node --test tests/calculations.test.cjs"},"devDependencies":{"tailwindcss":"3.4.17"}}
