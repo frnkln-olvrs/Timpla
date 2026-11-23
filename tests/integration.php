@@ -57,6 +57,19 @@ try {
     $after['status'] = 'draft';
     Recipes::save($after, $id, (int)$after['version']);
     verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
+    $copy = Recipes::duplicate($id);
+    $created[] = $copy;
+    verify(Recipes::find($copy) === null, 'duplicate is a private draft');
+    verify((int)Recipes::find($copy, true)['cover_image_id'] === $image, 'duplicate safely shares the image reference');
+    $before = Recipes::find($id, true);
+    $bad = $before;
+    $bad['tags'] = [PHP_INT_MAX];
+    try {
+        Recipes::save($bad, $id, (int)$before['version']);
+        verify(false, 'invalid tag rolls back');
+    } catch (PDOException $e) {
+        verify(true, 'invalid tag rolls back');
+    }
     verify(Recipes::related(Recipes::find($copy, true)) === [] || !in_array($id, array_column(Recipes::related(Recipes::find($copy, true)), 'id')), 'unpublished recipe excluded from related results');
     foreach (["\xFF\xD8bad-data", "<?php echo 'not an image';"] as $bytes) {
         $tmp = tempnam(sys_get_temp_dir(), 'timpla-');
