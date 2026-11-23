@@ -50,7 +50,14 @@ try {
     Recipes::save($loaded, $id, (int)$loaded['version']);
     verify(count(Recipes::publishedIds([$id])) === 1, 'published IDs API returns current recipe');
     verify(Images::accessible($image, false), 'published image can be served');
-    verify(!Images::accessible($image, false), 'image not for guests');    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
+    verify(!Images::accessible($image, false), 'image not for guests');
+    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
+    $after = Recipes::find($id, true);
+    verify($after['version'] === $before['version'] && count($after['groups']) === 2, 'failed save leaves recipe and children intact');
+    $after['status'] = 'draft';
+    Recipes::save($after, $id, (int)$after['version']);
+    verify(!Images::accessible($image, false), 'unpublish immediately hides images with only draft references');
+    verify(Recipes::related(Recipes::find($copy, true)) === [] || !in_array($id, array_column(Recipes::related(Recipes::find($copy, true)), 'id')), 'unpublished recipe excluded from related results');
     foreach (["\xFF\xD8bad-data", "<?php echo 'not an image';"] as $bytes) {
         $tmp = tempnam(sys_get_temp_dir(), 'timpla-');
         file_put_contents($tmp, $bytes);
