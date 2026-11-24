@@ -3,6 +3,7 @@
 use Timpla\Services\Auth;
 
 $isOwner = Auth::owner();
+$isAuthenticated = Auth::authenticated();
 $private = $private ?? false;
 $title = $title ?? 'Timpla';
 $description = $description ?? 'Recipes worth sharing. A personal cookbook for everyday favorites.';
@@ -74,10 +75,10 @@ $pageUrl = $canonical ?? url(ltrim(substr(parse_url($_SERVER['REQUEST_URI'], PHP
                 <option value="dark">Dark</option>
             </select>
 
-            <?php if ($isOwner): ?>
+            <?php if ($isAuthenticated): ?>
                 <a class="owner-link" href="<?= e(url('owner')) ?>">My kitchen</a>
             <?php else: ?>
-                <a class="owner-link" href="<?= e(url('login')) ?>">Owner Login</a>
+                <a class="owner-link" href="<?= e(url('login')) ?>">Sign in</a>
             <?php endif; ?>
         </div>
     </header>
@@ -118,7 +119,7 @@ $pageUrl = $canonical ?? url(ltrim(substr(parse_url($_SERVER['REQUEST_URI'], PHP
             <button type="button" class="text-button" id="clear-local">Clear My Saved Data</button>
         </div>
 
-        <?php if ($isOwner): ?>
+        <?php if ($isAuthenticated): ?>
             <form method="post" action="<?= e(url('logout')) ?>">
                 <?= csrf_field() ?>
                 <button class="button secondary">Sign out</button>

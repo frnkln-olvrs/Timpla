@@ -10,8 +10,8 @@
     </div>
 
     <div class="panel">
-        <h2>Owner sign in</h2>
-        <p class="muted">Manage your recipes and cookbook.</p>
+        <h2>Account sign in</h2>
+        <p class="muted">Sign in to manage your recipes and cookbook.</p>
         <?php if ($error): ?><p class="notice error" role="alert">
                 <?= e($error) ?></p><?php endif; ?>
         <form method="post" class="stack">
