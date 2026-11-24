@@ -53,7 +53,7 @@ php bin/console.php migrate
 
 Migration is initial-schema setup, not an upgrade framework. It refuses an existing recipes table. If initial migration partially fails, inspect the log and recreate the dedicated empty database before rerunning.
 
-5. Create the owner with a password of 12–72 bytes. There is no default password or public setup endpoint.
+5. Create the initial owner with a password of 12–72 bytes. There is one owner account; additional recipe contributors are created by the owner from the dashboard's User management page. There is no default password or public setup endpoint.
 
 Bash hidden prompt:
 
@@ -98,7 +98,7 @@ Demo publishing is refused outside development. It does not republish previously
 php -S localhost:8000 -t public public/router.php
 ```
 
-Open `http://localhost:8000`; owner sign-in is `/login`. Guests need no account.
+Open `http://localhost:8000`; account sign-in is `/login`. Guests need no account. The owner creates contributor accounts from **My kitchen → User management**.
 
 ## XAMPP and hosting
 
@@ -120,6 +120,28 @@ Enable mod_rewrite and the virtual-host configuration, add `127.0.0.1 timpla.loc
 For shared hosting, use a subdomain with its document root mapped to `public/`. If the host cannot do that, ask it to configure the mapping. Do not expose the entire app in public_html. The root .htaccess denies direct requests; public/.htaccess permits the front controller and assets.
 
 A subdirectory base URL such as `https://example.com/cookbook` is supported when Apache maps it to public/. The development router is intended for a root URL.
+
+
+## Updating an existing database
+
+Before updating an already-migrated local database, export a backup in phpMyAdmin.
+Then select the existing `timpla` database, open **Import**, and import
+`database/migrations/2026-11-23-contributors.sql` exactly once. This adds contributor
+accounts and the nullable recipe creator link without deleting existing recipes.
+Do not run the initial `php bin/console.php migrate` command again on this database.
+
+## Contributor accounts
+
+The owner can create contributor accounts from **My kitchen → User management**.
+There is no public registration. Contributors sign in through `/login`, can create
+and edit only their own recipes, and can save drafts. Only the owner can publish
+recipes or access **Categories & tags**, **Cookbook content**, and **User management**.
+The owner can still view and manage every recipe.
+
+For an existing installation, back up the database, then run the one-time SQL
+migration in `database/migrations/2026-11-23-contributors.sql` against the
+Timpla database. Do not run it more than once. New installations receive the
+contributors table and `recipes.created_by` column through `database/schema.sql`.
 
 ## Images and sample content
 
