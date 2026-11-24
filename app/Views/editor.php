@@ -26,7 +26,7 @@ $r = $recipe;
     <?php endif; ?>
 
     <noscript>
-        <div class="notice error">The owner recipe builder needs JavaScript for ordered ingredient and step editing.</div>
+        <div class="notice error">The recipe builder needs JavaScript for ordered ingredient and step editing.</div>
     </noscript>
 
     <form id="recipe-editor" method="post" enctype="multipart/form-data" class="stack">
@@ -189,15 +189,16 @@ $r = $recipe;
                 ?>
             </div>
 
-            <label class="check-label">
-                <input type="checkbox" name="featured" <?= $r['featured'] ? 'checked' : '' ?>>
-                Feature on the homepage when published
-            </label>
-
-            <label class="check-label">
-                <input type="checkbox" name="is_sample" <?= $r['is_sample'] ? 'checked' : '' ?>>
-                Label as sample content pending owner review
-            </label>
+            <?php if (\Timpla\Services\Auth::owner()): ?>
+                <label class="check-label">
+                    <input type="checkbox" name="featured" <?= $r['featured'] ? 'checked' : '' ?>>
+                    Feature on the homepage when published
+                </label>
+                <label class="check-label">
+                    <input type="checkbox" name="is_sample" <?= $r['is_sample'] ? 'checked' : '' ?>>
+                    Label as sample content pending owner review
+                </label>
+            <?php endif; ?>
         </section>
 
         <div class="editor-save">
@@ -205,8 +206,12 @@ $r = $recipe;
 
             <div class="button-row">
                 <button name="intent" value="draft" class="button secondary">Save Draft<?= $r['status'] === 'published' ? ' & Unpublish' : '' ?></button>
-                <button name="intent" value="preview" class="button secondary">Save & Preview</button>
-                <button name="intent" value="publish" class="button">Publish</button>
+                <?php if (\Timpla\Services\Auth::owner()): ?>
+                    <button name="intent" value="preview" class="button secondary">Save & Preview</button>
+                    <button name="intent" value="publish" class="button">Publish</button>
+                <?php else: ?>
+                    <span class="small muted">Your draft will be reviewed by the owner before publishing.</span>
+                <?php endif; ?>
             </div>
         </div>
     </form>
