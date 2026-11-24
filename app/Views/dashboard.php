@@ -2,8 +2,8 @@
     <?php require ROOT . '/app/Views/owner-nav.php'; ?>
     <div class="section-heading">
         <div>
-            <p class="eyebrow">OWNER'S COOKBOOK</p>
-            <h1>Your kitchen.</h1>
+            <p class="eyebrow"><?= \Timpla\Services\Auth::owner() ? "OWNER'S COOKBOOK" : 'CONTRIBUTOR WORKSPACE' ?></p>
+            <h1><?= \Timpla\Services\Auth::owner() ? 'Your kitchen.' : 'Your recipes.' ?></h1>
         </div>
         <a class="button" href="<?= e(url('owner/recipes/new')) ?>">Create recipe</a>
     </div>
@@ -60,8 +60,14 @@
                         <td>
                             <div class="table-actions">
                                 <a href="<?= e(url('owner/recipes/' . $r['id'] . '/edit')) ?>">Edit</a>
-                                <a href="<?= e(url('recipes/' . $r['slug'])) ?>">Preview</a>
-                                <?php foreach (['duplicate' => 'Duplicate', ($r['status'] === 'published' ? 'unpublish' : 'publish') => ($r['status'] === 'published' ? 'Unpublish' : 'Publish'), 'delete' => 'Delete'] as $action => $label): ?>
+                                <?php if (\Timpla\Services\Auth::owner() || $r['status'] === 'published'): ?>
+                                    <a href="<?= e(url('recipes/' . $r['slug'])) ?>">Preview</a>
+                                <?php endif; ?>
+                                <?php
+                                $actions = ['duplicate' => 'Duplicate', 'delete' => 'Delete'];
+                                if (\Timpla\Services\Auth::owner()) $actions[$r['status'] === 'published' ? 'unpublish' : 'publish'] = $r['status'] === 'published' ? 'Unpublish' : 'Publish';
+                                foreach ($actions as $action => $label):
+                                ?>
                                     <form method="post" action="<?= e(url('owner/recipes/' . $r['id'] . '/' . $action)) ?>" <?= $action === 'delete' ? 'data-confirm="Delete this recipe permanently?"' : '' ?>><?= csrf_field() ?>
                                         <input type="hidden" name="version" value="<?= (int)$r['version'] ?>">
                                         <button class="text-button <?= $action === 'delete' ? 'danger' : '' ?>"><?= $label ?></button>
