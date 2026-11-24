@@ -17,10 +17,10 @@ if ($path === '/login') {
     Owner::login();
     exit;
 }
-if (str_starts_with($path, '/owner')) Auth::requireOwner();
+if (str_starts_with($path, '/owner')) Auth::requireAuthenticated();
 if ($method === 'POST') {
     if ($path === '/logout') {
-        Auth::requireOwner();
+        Auth::requireAuthenticated();
         require_csrf();
         Auth::logout();
         redirect('');
@@ -32,6 +32,7 @@ if ($method === 'POST') {
     elseif (preg_match('~^/owner/recipes/(\d+)/edit$~', $path, $m)) Owner::edit((int)$m[1]);
     elseif (preg_match('~^/owner/recipes/(\d+)/(publish|unpublish|duplicate|delete)$~', $path, $m)) Owner::action((int)$m[1], $m[2]);
     elseif ($path === '/owner/settings') Owner::settings();
+    elseif ($path === '/owner/users') Owner::users();
     elseif ($path === '/owner/categories') Owner::taxonomy();
     else abort(405, 'Method not allowed.');
     exit;
@@ -47,6 +48,7 @@ elseif ($path === '/owner') Owner::dashboard();
 elseif ($path === '/owner/recipes/new') Owner::edit(null);
 elseif (preg_match('~^/owner/recipes/(\d+)/edit$~', $path, $m)) Owner::edit((int)$m[1]);
 elseif ($path === '/owner/settings') Owner::settings();
+elseif ($path === '/owner/users') Owner::users();
 elseif ($path === '/owner/categories') Owner::taxonomy();
 elseif (preg_match('~^/media/(\d+)/(480|1200)$~', $path, $m)) Images::serve((int)$m[1], (int)$m[2]);
 elseif ($path === '/sitemap.xml') Cookbook::sitemap();
