@@ -11,7 +11,7 @@ final class OwnerController
 {
     public static function login(): void
     {
-        if (Auth::owner()) \redirect('owner');
+        if (Auth::authenticated()) \redirect('owner');
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             \require_csrf();
@@ -23,18 +23,23 @@ final class OwnerController
             }
         }
         header('Cache-Control: no-store');
-        \view('login', ['title' => 'Owner login • Timpla', 'error' => $error, 'private' => true]);
+        \view('login', ['title' => 'Sign in • Timpla', 'error' => $error, 'private' => true]);
     }
     public static function dashboard(): void
     {
-        Auth::requireOwner();
-        \view('dashboard', ['title' => 'Your kitchen • Timpla', 'private' => true, 'result' => Recipes::catalog($_GET, true), 'counts' => DB::one("SELECT SUM(status='published') published,SUM(status='draft') drafts,SUM(featured=1) featured FROM recipes")]);
+        Auth::requireAuthenticated();
+        $contributorId = Auth::contributorId();
+        $scope = $contributorId === null ? '' : ' WHERE created_by=' . $contributorId;
+        $counts = DB::one("SELECT SUM(status='published') published,SUM(status='draft') drafts,SUM(featured=1) featured FROM recipes" . $scope);
+        \view('dashboard', ['title' => 'Your kitchen • Timpla', 'private' => true, 'result' => Recipes::catalog($_GET, true, $contributorId), 'counts' => $counts]);
     }
     public static function edit(?int $id): void
     {
-        Auth::requireOwner();
+        Auth::requireAuthenticated();
+        $contributorId = Auth::contributorId();
         $existing = $id ? Recipes::find($id, true) : null;
-        if ($id && !$existing) \abort();
+        if ($id && (!$existing || ($contributorId !== null && (int)($existing['created_by'] ?? 0) !== $contributorId))) \abort(404);
+        if ($contributorId !== null && $existing && $existing['status'] === 'published') \abort(403, 'Published recipes can only be edited by the owner.');
         $r = $existing ?? Recipes::blank();
         $errors = [];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -50,10 +55,16 @@ final class OwnerController
                 }
                 unset($step);
                 $action = $_POST['intent'] ?? 'draft';
+                if ($contributorId !== null) {
+                    // Contributors can prepare drafts only; publication remains an owner decision.
+                    $action = 'draft';
+                    $r['featured'] = 0;
+                    $r['is_sample'] = 0;
+                }
                 $r['status'] = $action === 'publish' ? 'published' : ($action === 'preview' ? ($existing['status'] ?? 'draft') : 'draft');
                 if ($r['status'] === 'published') $errors = Recipes::publicationErrors($r);
                 if (!$errors) {
-                    $saved = Recipes::save($r, $id, (int)($_POST['version'] ?? 0));
+                    $saved = Recipes::save($r, $id, (int)($_POST['version'] ?? 0), $contributorId);
                     \flash($action === 'preview' ? 'Saved for preview.' : 'Recipe saved.');
                     if ($action === 'preview') \redirect('recipes/' . $r['slug']);
                     \redirect('owner/recipes/' . $saved . '/edit');
@@ -76,16 +87,19 @@ final class OwnerController
     }
     public static function action(int $id, string $action): never
     {
-        Auth::requireOwner();
+        Auth::requireAuthenticated();
         \require_csrf();
+        $contributorId = Auth::contributorId();
         $r = Recipes::find($id, true);
-        if (!$r) \abort();
+        if (!$r || ($contributorId !== null && (int)($r['created_by'] ?? 0) !== $contributorId)) \abort(404);
+        if ($contributorId !== null && $r['status'] === 'published') \abort(403, 'Published recipes can only be managed by the owner.');
+        if ($contributorId !== null && in_array($action, ['publish', 'unpublish'], true)) \abort(403, 'Only the owner can publish recipes.');
         try {
             if ($action === 'delete') {
                 DB::query('DELETE FROM recipes WHERE id=? AND version=?', [$id, (int)($_POST['version'] ?? 0)]);
                 \flash('Delete requested. A recipe changed in another tab is kept.');
             } elseif ($action === 'duplicate') {
-                \redirect('owner/recipes/' . Recipes::duplicate($id) . '/edit');
+                \redirect('owner/recipes/' . Recipes::duplicate($id, $contributorId) . '/edit');
             } elseif (in_array($action, ['publish', 'unpublish'], true)) {
                 $r['status'] = $action === 'publish' ? 'published' : 'draft';
                 $errors = $r['status'] === 'published' ? Recipes::publicationErrors($r) : [];
@@ -146,5 +160,32 @@ final class OwnerController
             }
         }
         \view('taxonomy', ['title' => 'Categories & tags • Timpla', 'private' => true, 'error' => $error, 'categories' => DB::all('SELECT * FROM categories ORDER BY name'), 'tags' => DB::all('SELECT * FROM tags ORDER BY name')]);
+    }
+
+    public static function users(): void
+    {
+        Auth::requireOwner();
+        $error = '';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            \require_csrf();
+            $name = trim((string)($_POST['name'] ?? ''));
+            $email = strtolower(trim((string)($_POST['email'] ?? '')));
+            $password = (string)($_POST['password'] ?? '');
+            if ($name === '' || mb_strlen($name) > 120) $error = 'Enter a name of 1–120 characters.';
+            elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) $error = 'Enter a valid email address.';
+            elseif (strlen($password) < 12 || strlen($password) > 72) $error = 'The temporary password must be 12–72 bytes.';
+            elseif (DB::one('SELECT id FROM owners WHERE email=?', [$email]) || DB::one('SELECT id FROM contributors WHERE email=?', [$email])) $error = 'That email address is already in use.';
+            else {
+                DB::query('INSERT INTO contributors(display_name,email,password_hash) VALUES(?,?,?)', [$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+                \flash('Contributor account created. Share the login email and temporary password securely.');
+                \redirect('owner/users');
+            }
+        }
+        \view('users', [
+            'title' => 'User management • Timpla',
+            'private' => true,
+            'error' => $error,
+            'contributors' => DB::all('SELECT id,display_name,email,is_active,created_at FROM contributors ORDER BY created_at DESC,id DESC')
+        ]);
     }
 }
